@@ -1,6 +1,11 @@
 package interpreter
 
-var cases = []testCase{
+import (
+	"fmt"
+	"testing"
+)
+
+var logicalCases = []testCase{
 	{"1 > 0", []string{"Bool:true"}, nil},
 	{"1 > 2", []string{"Bool:false"}, nil},
 	{"1 >= 1", []string{"Bool:true"}, nil},
@@ -31,4 +36,13 @@ var cases = []testCase{
 	{"not 2 > 1 or 22 > 17", []string{"Bool:true"}, nil},
 	{"not 2 > 1 and 2 > 1", []string{"Bool:false"}, nil},
 	{"(not 2 > 1 & 2 > 1) | not 2 > 1 or 22 > 17", []string{"Bool:true"}, nil},
+}
+
+func TestLogical(t *testing.T) {
+	for i, Case := range logicalCases {
+		name := fmt.Sprintf("case_%02d", i)
+		t.Run(name, func(t *testing.T) {
+			runner(Case, t)
+		})
+	}
 }
