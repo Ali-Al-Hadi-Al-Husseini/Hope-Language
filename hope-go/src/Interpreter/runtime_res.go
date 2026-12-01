@@ -1,32 +1,54 @@
 package interpreter
 
 type RuntimeResult struct {
-	Values             []string
-	value              string
-	Err                error
-	funcReturnValue    string
-	loopShouldContinue bool
-	loopShouldBreak    bool
+	Values          []string
+	value           string
+	Err             error
+	funcReturnValue string
+	ShouldContinue  bool
+	ShouldBreak     bool
 }
 
 func (res *RuntimeResult) reset() {
 	res.value = ""
 	res.Err = nil
 	res.funcReturnValue = ""
-	res.loopShouldContinue = false
-	res.loopShouldBreak = false
+	res.ShouldContinue = false
+	res.ShouldBreak = false
 }
 func (res *RuntimeResult) Register(new_res RuntimeResult) string {
 	if res.ShouldReturn() {
 		res.Err = new_res.Err
 	}
 	res.funcReturnValue = new_res.funcReturnValue
-	res.loopShouldBreak = new_res.loopShouldBreak
-	res.loopShouldContinue = new_res.loopShouldContinue
+	res.ShouldBreak = new_res.ShouldBreak
+	res.ShouldContinue = new_res.ShouldContinue
 	return new_res.value
 
 }
 func (res *RuntimeResult) ShouldReturn() bool {
-	return (res.Err != nil || res.loopShouldBreak || res.loopShouldContinue || res.funcReturnValue != "")
+	return (res.Err != nil || res.ShouldBreak || res.ShouldContinue || res.funcReturnValue != "")
 
+}
+
+func (res *RuntimeResult) successReturn(val string) RuntimeResult {
+	res.reset()
+	res.funcReturnValue = val
+	return *res
+}
+func (res *RuntimeResult) successContinue() RuntimeResult {
+	res.reset()
+	res.ShouldContinue = true
+	return *res
+}
+func (res *RuntimeResult) successBreak() RuntimeResult {
+	res.reset()
+	res.ShouldBreak = true
+
+	return *res
+}
+func (res *RuntimeResult) failure(err error) RuntimeResult {
+	res.reset()
+	res.Err = err
+	return *res
 }
