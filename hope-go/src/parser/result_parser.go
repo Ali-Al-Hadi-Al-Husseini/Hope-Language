@@ -2,7 +2,7 @@ package parser
 
 type ParserResult struct {
 	Err              error
-	node             Node
+	Node             Node
 	lastAdvanceCount int
 	advanceCount     int
 	reverseCount     int
@@ -20,11 +20,11 @@ func (res *ParserResult) Register(newResult ParserResult) Node {
 	if newResult.Err != nil {
 		res.Err = newResult.Err
 	}
-	return newResult.node
+	return newResult.Node
 }
 
 func (res *ParserResult) Succses(node Node) *ParserResult {
-	res.node = node
+	res.Node = node
 	return res
 }
 
@@ -38,7 +38,7 @@ func (res *ParserResult) Failure(err error) *ParserResult {
 func (res *ParserResult) TryRegister(newRes ParserResult) (Node, error) {
 	if newRes.Err != nil {
 		res.reverseCount = res.advanceCount
-		return newRes.node, newRes.Err
+		return newRes.Node, newRes.Err
 	}
 	return res.Register(newRes), nil
 }

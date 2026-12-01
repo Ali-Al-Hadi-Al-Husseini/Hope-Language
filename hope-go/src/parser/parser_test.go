@@ -180,7 +180,7 @@ func FuzzParser(f *testing.F) {
 			ast2.Err = targetErr2
 		}
 
-		if !reflect.DeepEqual(ast1.node, ast2.node) {
+		if !reflect.DeepEqual(ast1.Node, ast2.Node) {
 			t.Fatalf("non-deterministic Asymtotic syntax tree for %q:\nfirst = %#v\nsecond= %#v", code, tokens1, tokens2)
 		}
 
@@ -218,8 +218,8 @@ func runner(Case testCase, t *testing.T) {
 		return
 	}
 	var got string
-	if ast.node != nil {
-		got = ast.node.String()
+	if ast.Node != nil {
+		got = ast.Node.String()
 	} else {
 		got = "<nil>"
 	}
