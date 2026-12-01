@@ -16,7 +16,7 @@ type testCase struct {
 	error    *LangErr.LangError
 }
 
-var testCases = []testCase{
+var ArthmeticCases = []testCase{
 	{"(2+1)", []string{"int:3"}, nil},
 	{"(-2+1)", []string{"int:-1"}, nil},
 	{"(7 * 2)", []string{"int:14"}, nil},
@@ -41,7 +41,7 @@ var testCases = []testCase{
 }
 
 func TestArthemtics(t *testing.T) {
-	for i, Case := range testCases {
+	for i, Case := range ArthmeticCases {
 		name := fmt.Sprintf("case_%02d", i)
 		t.Run(name, func(t *testing.T) {
 			runner(Case, t)
