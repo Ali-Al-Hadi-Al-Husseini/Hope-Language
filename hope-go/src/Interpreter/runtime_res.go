@@ -8,3 +8,11 @@ type RuntimeResult struct {
 	loopShouldContinue bool
 	loopShouldBreak    bool
 }
+
+func (res *RuntimeResult) reset() {
+	res.value = ""
+	res.Err = nil
+	res.funcReturnValue = ""
+	res.loopShouldContinue = false
+	res.loopShouldBreak = false
+}
