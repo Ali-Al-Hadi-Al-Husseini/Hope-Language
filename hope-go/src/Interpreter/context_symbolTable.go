@@ -1,5 +1,7 @@
 package interpreter
 
+import position "github.com/Ali-Al-Hadi-Al-Husseini/Hope-Language/hope-go/src/Position"
+
 type SymbolTable struct {
 	symbols map[string]string
 	parent  *SymbolTable
@@ -29,4 +31,10 @@ func (tab *SymbolTable) Remove(key string) {
 func (tab *SymbolTable) Has(key string) bool {
 	_, ok := tab.symbols[key]
 	return ok
+}
+
+type Context struct {
+	Display string
+	Pos     *position.Position
+	Table   *SymbolTable
 }
