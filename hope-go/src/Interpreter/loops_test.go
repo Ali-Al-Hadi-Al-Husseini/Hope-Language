@@ -1,6 +1,11 @@
 package interpreter
 
-import "github.com/Ali-Al-Hadi-Al-Husseini/Hope-Language/hope-go/src/LangErr"
+import (
+	"fmt"
+	"testing"
+
+	"github.com/Ali-Al-Hadi-Al-Husseini/Hope-Language/hope-go/src/LangErr"
+)
 
 var loopCases = []testCase{
 	{`for i= 1 -> 5 >> print(i)`, []string{"list:['string:1','string:2','string:3','string:4']"}, nil},
@@ -31,4 +36,13 @@ var loopCases = []testCase{
                 <<
                 print(i == 4)
                 `, []string{"int:0", "int:0", "string:0"}, nil},
+}
+
+func TestLoops(t *testing.T) {
+	for i, Case := range loopCases {
+		name := fmt.Sprintf("case_%02d", i)
+		t.Run(name, func(t *testing.T) {
+			runner(Case, t)
+		})
+	}
 }
