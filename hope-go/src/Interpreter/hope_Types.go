@@ -22,6 +22,7 @@ type Val interface {
 	gte(other Val) (Val, error)
 	and(other Val) (Val, error)
 	or(other Val) (Val, error)
+	mod(other Val) (Val, error)
 	not() (Val, error)
 	isTrue() (bool, error)
 }
@@ -71,6 +72,9 @@ func (val *BaseValue) and(other Val) (Val, error) {
 	return nil, val.IllegalOperation(other)
 }
 func (val *BaseValue) or(other Val) (Val, error) {
+	return nil, val.IllegalOperation(other)
+}
+func (val *BaseValue) mod(other Val) (Val, error) {
 	return nil, val.IllegalOperation(other)
 }
 func (val *BaseValue) not() (Val, error) {
@@ -143,27 +147,29 @@ type hpList struct {
 	elements []Val
 	BaseValue
 }
+
 // adding two arrs [1,2] + [7,9] = [1,2,7,9]
 func (hps *hpList) add(other Val) (Val, error) {
 	rhs, ok := other.(*hpList)
 	if !ok {
 		return nil, hps.IllegalOperation(other)
 	}
-	return &hpString{
-		elements:  append(hps.elements, rhs.elements......),
+	return &hpList{
+		elements:  append(hps.elements, rhs.elements...),
 		BaseValue: hps.BaseValue,
 	}, nil
 }
+
 // adding two arrs [1,2] * 3 = [1,2,1,2,1,1]
 func (hps *hpList) mul(other Val) (Val, error) {
 	rhs, ok := other.(*hpNumber)
 	if !ok {
 		return nil, hps.IllegalOperation(other)
 	}
-	var newarr = []
+	var newarr []Val
 	for i := 1; i < int(rhs.value); i++ {
-		newarr = append(newarr,hpList.elements)
+		newarr = append(newarr, hps.elements...)
 	}
 
-	return &hpString{value: newStr.String(), BaseValue: hps.BaseValue}, nil
+	return &hpList{elements: newarr, BaseValue: hps.BaseValue}, nil
 }
