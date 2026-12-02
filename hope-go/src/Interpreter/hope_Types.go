@@ -1,6 +1,8 @@
 package interpreter
 
 import (
+	"strings"
+
 	"github.com/Ali-Al-Hadi-Al-Husseini/Hope-Language/hope-go/src/LangErr"
 	position "github.com/Ali-Al-Hadi-Al-Husseini/Hope-Language/hope-go/src/Position"
 )
@@ -101,6 +103,7 @@ type hpString struct {
 	BaseValue
 }
 
+// / adds to string "abc" + "xyz" = "abcxyz"
 func (hps *hpString) add(other Val) (Val, error) {
 	rhs, ok := other.(*hpString)
 	if !ok {
@@ -111,18 +114,23 @@ func (hps *hpString) add(other Val) (Val, error) {
 		BaseValue: hps.BaseValue,
 	}, nil
 }
+
+// calculates  "a" * 3 = "aaa"
 func (hps *hpString) mul(other Val) (Val, error) {
 	rhs, ok := other.(*hpNumber)
 	if !ok {
 		return nil, hps.IllegalOperation(other)
 	}
-	newStr := ""
+	var newStr strings.Builder
 
 	for i := 1; i < int(rhs.value); i++ {
-		newStr += hps.value
+		newStr.WriteString(hps.value)
 	}
 
-	return &hpString{value: newStr, BaseValue: hps.BaseValue}, nil
+	return &hpString{value: newStr.String(), BaseValue: hps.BaseValue}, nil
+}
+func (hps *hpString) length() hpNumber {
+	return hpNumber{value: float64(len(hps.value))}
 }
 
 // hope Number
