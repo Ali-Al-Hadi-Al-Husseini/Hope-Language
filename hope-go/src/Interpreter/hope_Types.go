@@ -122,7 +122,6 @@ func (hps *hpString) mul(other Val) (Val, error) {
 		return nil, hps.IllegalOperation(other)
 	}
 	var newStr strings.Builder
-
 	for i := 1; i < int(rhs.value); i++ {
 		newStr.WriteString(hps.value)
 	}
@@ -143,4 +142,28 @@ type hpNumber struct {
 type hpList struct {
 	elements []Val
 	BaseValue
+}
+// adding two arrs [1,2] + [7,9] = [1,2,7,9]
+func (hps *hpList) add(other Val) (Val, error) {
+	rhs, ok := other.(*hpList)
+	if !ok {
+		return nil, hps.IllegalOperation(other)
+	}
+	return &hpString{
+		elements:  append(hps.elements, rhs.elements......),
+		BaseValue: hps.BaseValue,
+	}, nil
+}
+// adding two arrs [1,2] * 3 = [1,2,1,2,1,1]
+func (hps *hpList) mul(other Val) (Val, error) {
+	rhs, ok := other.(*hpNumber)
+	if !ok {
+		return nil, hps.IllegalOperation(other)
+	}
+	var newarr = []
+	for i := 1; i < int(rhs.value); i++ {
+		newarr = append(newarr,hpList.elements)
+	}
+
+	return &hpString{value: newStr.String(), BaseValue: hps.BaseValue}, nil
 }
