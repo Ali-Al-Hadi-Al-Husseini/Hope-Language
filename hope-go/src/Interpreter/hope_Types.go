@@ -23,66 +23,72 @@ type Val interface {
 	not() (Val, error)
 	isTrue() (bool, error)
 }
-type Value struct {
+type BaseValue struct {
 	context  *Context
 	StartPos *position.Position
 	EndPos   *position.Position
 }
 
-func (val *Value) add(other Val) (Val, error) {
+func (val *BaseValue) add(other Val) (Val, error) {
 	return nil, val.IllegalOperation(other)
 }
-func (val *Value) sub(other Val) (Val, error) {
+func (val *BaseValue) sub(other Val) (Val, error) {
 	return nil, val.IllegalOperation(other)
 }
-func (val *Value) mul(other Val) (Val, error) {
+func (val *BaseValue) mul(other Val) (Val, error) {
 	return nil, val.IllegalOperation(other)
 }
-func (val *Value) div(other Val) (Val, error) {
+func (val *BaseValue) div(other Val) (Val, error) {
 	return nil, val.IllegalOperation(other)
 }
-func (val *Value) pow(other Val) (Val, error) {
+func (val *BaseValue) pow(other Val) (Val, error) {
 	return nil, val.IllegalOperation(other)
 }
-func (val *Value) eq(other Val) (Val, error) {
+func (val *BaseValue) eq(other Val) (Val, error) {
 	return nil, val.IllegalOperation(other)
 }
-func (val *Value) ee(other Val) (Val, error) {
+func (val *BaseValue) ee(other Val) (Val, error) {
 	return nil, val.IllegalOperation(other)
 }
-func (val *Value) ne(other Val) (Val, error) {
+func (val *BaseValue) ne(other Val) (Val, error) {
 	return nil, val.IllegalOperation(other)
 }
-func (val *Value) lt(other Val) (Val, error) {
+func (val *BaseValue) lt(other Val) (Val, error) {
 	return nil, val.IllegalOperation(other)
 }
-func (val *Value) gt(other Val) (Val, error) {
+func (val *BaseValue) gt(other Val) (Val, error) {
 	return nil, val.IllegalOperation(other)
 }
-func (val *Value) lte(other Val) (Val, error) {
+func (val *BaseValue) lte(other Val) (Val, error) {
 	return nil, val.IllegalOperation(other)
 }
-func (val *Value) gte(other Val) (Val, error) {
+func (val *BaseValue) gte(other Val) (Val, error) {
 	return nil, val.IllegalOperation(other)
 }
-func (val *Value) and(other Val) (Val, error) {
+func (val *BaseValue) and(other Val) (Val, error) {
 	return nil, val.IllegalOperation(other)
 }
-func (val *Value) or(other Val) (Val, error) {
+func (val *BaseValue) or(other Val) (Val, error) {
 	return nil, val.IllegalOperation(other)
 }
-func (val *Value) not(other Val) (Val, error) {
+func (val *BaseValue) not(other Val) (Val, error) {
 	return nil, val.IllegalOperation(other)
 }
-func (val *Value) isTrue(other Val) (Val, error) {
+func (val *BaseValue) isTrue(other Val) (Val, error) {
 	return nil, val.IllegalOperation(other)
 }
 
-func (val *Value) IllegalOperation(other Val) *LangErr.LangError {
+func (val *BaseValue) IllegalOperation(other Val) *LangErr.LangError {
 	return &LangErr.LangError{
 		Name:     "RunTimeErros",
 		Details:  "Illegal Operation",
 		StartPos: val.StartPos,
 		// EndPos:   other.EndPos,
 	}
+}
+
+// hope string
+type hpString struct {
+	value string
+	BaseValue
 }
