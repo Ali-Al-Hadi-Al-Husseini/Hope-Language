@@ -205,63 +205,117 @@ func (hps *hpNumber) pow(other Val) (Val, error) {
 	if !ok {
 		return nil, hps.IllegalOperation(other)
 	}
-	return &hpNumber{value: math.Pow(rhs.value, hps.value),
+
+	return &hpNumber{value: math.Pow(hps.value, rhs.value),
 		BaseValue: BaseValue{context: hps.context,
 			StartPos: hps.StartPos,
 			EndPos:   rhs.EndPos,
 		}}, nil
 }
 
-// func (hps *hpNumber) ee(other Val) (Val, error) {
-// 	rhs, ok := other.(*hpNumber)
-// 	if !ok {
-// 		return nil, hps.IllegalOperation(other)
-// 	}
-// }
-// func (hps *hpNumber) ne(other Val) (Val, error) {
-// 	rhs, ok := other.(*hpNumber)
-// 	if !ok {
-// 		return nil, hps.IllegalOperation(other)
-// 	}
-// }
-// func (hps *hpNumber) lt(other Val) (Val, error) {
-// 	rhs, ok := other.(*hpNumber)
-// 	if !ok {
-// 		return nil, hps.IllegalOperation(other)
-// 	}
-// }
+func (hps *hpNumber) ee(other Val) (Val, error) {
+	rhs, ok := other.(*hpNumber)
+	if !ok {
+		return nil, hps.IllegalOperation(other)
+	}
+	return &hpNumber{value: boolToNum(hps.value == rhs.value),
+		BaseValue: BaseValue{context: hps.context,
+			StartPos: hps.StartPos,
+			EndPos:   rhs.EndPos,
+		}}, nil
+}
+func (hps *hpNumber) ne(other Val) (Val, error) {
+	rhs, ok := other.(*hpNumber)
+	if !ok {
+		return nil, hps.IllegalOperation(other)
+	}
+	return &hpNumber{value: boolToNum(hps.value != rhs.value),
+		BaseValue: BaseValue{context: hps.context,
+			StartPos: hps.StartPos,
+			EndPos:   rhs.EndPos,
+		}}, nil
+}
+func (hps *hpNumber) lt(other Val) (Val, error) {
+	rhs, ok := other.(*hpNumber)
+	if !ok {
+		return nil, hps.IllegalOperation(other)
+	}
+	return &hpNumber{value: boolToNum(hps.value < rhs.value),
+		BaseValue: BaseValue{context: hps.context,
+			StartPos: hps.StartPos,
+			EndPos:   rhs.EndPos,
+		}}, nil
+}
 
-// func (hps *hpNumber) lte(other Val) (Val, error) {
-// 	rhs, ok := other.(*hpNumber)
-// 	if !ok {
-// 		return nil, hps.IllegalOperation(other)
-// 	}
-// }
-// func (hps *hpNumber) gt(other Val) (Val, error) {
-// 	rhs, ok := other.(*hpNumber)
-// 	if !ok {
-// 		return nil, hps.IllegalOperation(other)
-// 	}
-// }
+func (hps *hpNumber) lte(other Val) (Val, error) {
+	rhs, ok := other.(*hpNumber)
+	if !ok {
+		return nil, hps.IllegalOperation(other)
+	}
 
-// func (hps *hpNumber) gte(other Val) (Val, error) {
-// 	rhs, ok := other.(*hpNumber)
-// 	if !ok {
-// 		return nil, hps.IllegalOperation(other)
-// 	}
-// }
-// func (hps *hpNumber) and(other Val) (Val, error) {
-// 	rhs, ok := other.(*hpNumber)
-// 	if !ok {
-// 		return nil, hps.IllegalOperation(other)
-// 	}
-// }
-// func (hps *hpNumber) or(other Val) (Val, error) {
-// 	rhs, ok := other.(*hpNumber)
-// 	if !ok {
-// 		return nil, hps.IllegalOperation(other)
-// 	}
-// }
+	return &hpNumber{value: boolToNum(hps.value <= rhs.value),
+		BaseValue: BaseValue{context: hps.context,
+			StartPos: hps.StartPos,
+			EndPos:   rhs.EndPos,
+		}}, nil
+}
+func (hps *hpNumber) gt(other Val) (Val, error) {
+	rhs, ok := other.(*hpNumber)
+	if !ok {
+		return nil, hps.IllegalOperation(other)
+	}
+	return &hpNumber{value: boolToNum(hps.value > rhs.value),
+		BaseValue: BaseValue{context: hps.context,
+			StartPos: hps.StartPos,
+			EndPos:   rhs.EndPos,
+		}}, nil
+}
+
+func (hps *hpNumber) gte(other Val) (Val, error) {
+	rhs, ok := other.(*hpNumber)
+	if !ok {
+		return nil, hps.IllegalOperation(other)
+	}
+	return &hpNumber{value: boolToNum(hps.value >= rhs.value),
+		BaseValue: BaseValue{context: hps.context,
+			StartPos: hps.StartPos,
+			EndPos:   rhs.EndPos,
+		}}, nil
+}
+func (hps *hpNumber) and(other Val) (Val, error) {
+	rhs, ok := other.(*hpNumber)
+	if !ok {
+		return nil, hps.IllegalOperation(other)
+	}
+	return &hpNumber{value: boolToNum(numToBool(hps.value) && numToBool(rhs.value)),
+		BaseValue: BaseValue{context: hps.context,
+			StartPos: hps.StartPos,
+			EndPos:   rhs.EndPos,
+		}}, nil
+}
+func (hps *hpNumber) or(other Val) (Val, error) {
+	rhs, ok := other.(*hpNumber)
+	if !ok {
+		return nil, hps.IllegalOperation(other)
+	}
+	return &hpNumber{value: boolToNum(numToBool(hps.value) || numToBool(rhs.value)),
+		BaseValue: BaseValue{context: hps.context,
+			StartPos: hps.StartPos,
+			EndPos:   rhs.EndPos,
+		}}, nil
+}
+func numToBool(num float64) bool {
+	if num <= 0 {
+		return false
+	}
+	return true
+}
+func boolToNum(cond bool) float64 {
+	if cond {
+		return float64(1)
+	}
+	return float64(0)
+}
 
 // hope list
 type hpList struct {
