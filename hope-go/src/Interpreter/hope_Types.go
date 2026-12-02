@@ -92,3 +92,15 @@ type hpString struct {
 	value string
 	BaseValue
 }
+
+// hope Number
+type hpNumber struct {
+	value float64
+	BaseValue
+}
+
+// hope list
+type hpList struct {
+	elements []Val
+	BaseValue
+}
