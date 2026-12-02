@@ -21,7 +21,7 @@ type Val interface {
 	and() (Val, error)
 	or() (Val, error)
 	not() (Val, error)
-	is_true() (bool, error)
+	isTrue() (bool, error)
 }
 type Value struct {
 	context  *Context
@@ -29,8 +29,53 @@ type Value struct {
 	EndPos   *position.Position
 }
 
-func (val *Value) add(other Value) (Val, error)l{
-
+func (val *Value) add(other Value) (Val, error) {
+	return nil, val.IllegalOperation(other)
+}
+func (val *Value) sub(other Value) (Val, error) {
+	return nil, val.IllegalOperation(other)
+}
+func (val *Value) mul(other Value) (Val, error) {
+	return nil, val.IllegalOperation(other)
+}
+func (val *Value) div(other Value) (Val, error) {
+	return nil, val.IllegalOperation(other)
+}
+func (val *Value) pow(other Value) (Val, error) {
+	return nil, val.IllegalOperation(other)
+}
+func (val *Value) eq(other Value) (Val, error) {
+	return nil, val.IllegalOperation(other)
+}
+func (val *Value) ee(other Value) (Val, error) {
+	return nil, val.IllegalOperation(other)
+}
+func (val *Value) ne(other Value) (Val, error) {
+	return nil, val.IllegalOperation(other)
+}
+func (val *Value) lt(other Value) (Val, error) {
+	return nil, val.IllegalOperation(other)
+}
+func (val *Value) gt(other Value) (Val, error) {
+	return nil, val.IllegalOperation(other)
+}
+func (val *Value) lte(other Value) (Val, error) {
+	return nil, val.IllegalOperation(other)
+}
+func (val *Value) gte(other Value) (Val, error) {
+	return nil, val.IllegalOperation(other)
+}
+func (val *Value) and(other Value) (Val, error) {
+	return nil, val.IllegalOperation(other)
+}
+func (val *Value) or(other Value) (Val, error) {
+	return nil, val.IllegalOperation(other)
+}
+func (val *Value) not(other Value) (Val, error) {
+	return nil, val.IllegalOperation(other)
+}
+func (val *Value) isTrue(other Value) (Val, error) {
+	return nil, val.IllegalOperation(other)
 }
 
 func (val *Value) IllegalOperation(other Value) *LangErr.LangError {
