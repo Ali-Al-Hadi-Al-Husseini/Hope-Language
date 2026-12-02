@@ -6,20 +6,20 @@ import (
 )
 
 type Val interface {
-	add() (Val, error)
-	sub() (Val, error)
-	mul() (Val, error)
-	div() (Val, error)
-	pow() (Val, error)
-	eq() (Val, error)
-	ee() (Val, error)
-	ne() (Val, error)
-	lt() (Val, error)
-	gt() (Val, error)
-	lte() (Val, error)
-	gte() (Val, error)
-	and() (Val, error)
-	or() (Val, error)
+	add(other Val) (Val, error)
+	sub(other Val) (Val, error)
+	mul(other Val) (Val, error)
+	div(other Val) (Val, error)
+	pow(other Val) (Val, error)
+	eq(other Val) (Val, error)
+	ee(other Val) (Val, error)
+	ne(other Val) (Val, error)
+	lt(other Val) (Val, error)
+	gt(other Val) (Val, error)
+	lte(other Val) (Val, error)
+	gte(other Val) (Val, error)
+	and(other Val) (Val, error)
+	or(other Val) (Val, error)
 	not() (Val, error)
 	isTrue() (bool, error)
 }
@@ -71,11 +71,19 @@ func (val *BaseValue) and(other Val) (Val, error) {
 func (val *BaseValue) or(other Val) (Val, error) {
 	return nil, val.IllegalOperation(other)
 }
-func (val *BaseValue) not(other Val) (Val, error) {
-	return nil, val.IllegalOperation(other)
+func (val *BaseValue) not() (Val, error) {
+	return nil, &LangErr.LangError{
+		Name:     "RunTimeErros",
+		Details:  "Illegal Operation",
+		StartPos: val.StartPos,
+	}
 }
-func (val *BaseValue) isTrue(other Val) (Val, error) {
-	return nil, val.IllegalOperation(other)
+func (val *BaseValue) isTrue() (bool, error) {
+	return false, &LangErr.LangError{
+		Name:     "RunTimeErros",
+		Details:  "Illegal Operation",
+		StartPos: val.StartPos,
+	}
 }
 
 func (val *BaseValue) IllegalOperation(other Val) *LangErr.LangError {
