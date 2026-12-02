@@ -101,6 +101,30 @@ type hpString struct {
 	BaseValue
 }
 
+func (hps *hpString) add(other Val) (Val, error) {
+	rhs, ok := other.(*hpString)
+	if !ok {
+		return nil, hps.IllegalOperation(other)
+	}
+	return &hpString{
+		value:     hps.value + rhs.value,
+		BaseValue: hps.BaseValue,
+	}, nil
+}
+func (hps *hpString) mul(other Val) (Val, error) {
+	rhs, ok := other.(*hpNumber)
+	if !ok {
+		return nil, hps.IllegalOperation(other)
+	}
+	newStr := ""
+
+	for i := 1; i < int(rhs.value); i++ {
+		newStr += hps.value
+	}
+
+	return &hpString{value: newStr, BaseValue: hps.BaseValue}, nil
+}
+
 // hope Number
 type hpNumber struct {
 	value float64
