@@ -142,6 +142,120 @@ type hpNumber struct {
 	BaseValue
 }
 
+func (hps *hpNumber) add(other Val) (Val, error) {
+	rhs, ok := other.(*hpNumber)
+	if !ok {
+		return nil, hps.IllegalOperation(other)
+	}
+	return &hpNumber{value: rhs.value + hps.value,
+		BaseValue: BaseValue{context: hps.context,
+			StartPos: hps.StartPos,
+			EndPos:   rhs.EndPos,
+		}}, nil
+}
+func (hps *hpNumber) sub(other Val) (Val, error) {
+	rhs, ok := other.(*hpNumber)
+	if !ok {
+		return nil, hps.IllegalOperation(other)
+	}
+	return &hpNumber{value: rhs.value - hps.value,
+		BaseValue: BaseValue{context: hps.context,
+			StartPos: hps.StartPos,
+			EndPos:   rhs.EndPos,
+		}}, nil
+}
+func (hps *hpNumber) div(other Val) (Val, error) {
+	rhs, ok := other.(*hpNumber)
+	if !ok {
+		return nil, hps.IllegalOperation(other)
+	}
+	return &hpNumber{value: rhs.value / hps.value,
+		BaseValue: BaseValue{context: hps.context,
+			StartPos: hps.StartPos,
+			EndPos:   rhs.EndPos,
+		}}, nil
+}
+func (hps *hpNumber) mul(other Val) (Val, error) {
+	rhs, ok := other.(*hpNumber)
+	if !ok {
+		return nil, hps.IllegalOperation(other)
+	}
+	return &hpNumber{value: rhs.value * hps.value,
+		BaseValue: BaseValue{context: hps.context,
+			StartPos: hps.StartPos,
+			EndPos:   rhs.EndPos,
+		}}, nil
+}
+
+// func (hps *hpNumber) mod(other Val) (Val, error) {
+// 	rhs, ok := other.(*hpNumber)
+// 	if !ok {
+// 		return nil, hps.IllegalOperation(other)
+// 	}
+// }
+
+// func (hps *hpNumber) pow(other Val) (Val, error) {
+// 	rhs, ok := other.(*hpNumber)
+// 	if !ok {
+// 		return nil, hps.IllegalOperation(other)
+// 	}
+// }
+// func (hps *hpNumber) ee(other Val) (Val, error) {
+// 	rhs, ok := other.(*hpNumber)
+// 	if !ok {
+// 		return nil, hps.IllegalOperation(other)
+// 	}
+// }
+// func (hps *hpNumber) ne(other Val) (Val, error) {
+// 	rhs, ok := other.(*hpNumber)
+// 	if !ok {
+// 		return nil, hps.IllegalOperation(other)
+// 	}
+// }
+// func (hps *hpNumber) lt(other Val) (Val, error) {
+// 	rhs, ok := other.(*hpNumber)
+// 	if !ok {
+// 		return nil, hps.IllegalOperation(other)
+// 	}
+// }
+
+// func (hps *hpNumber) lte(other Val) (Val, error) {
+// 	rhs, ok := other.(*hpNumber)
+// 	if !ok {
+// 		return nil, hps.IllegalOperation(other)
+// 	}
+// }
+// func (hps *hpNumber) gt(other Val) (Val, error) {
+// 	rhs, ok := other.(*hpNumber)
+// 	if !ok {
+// 		return nil, hps.IllegalOperation(other)
+// 	}
+// }
+// func (hps *hpNumber) gte(other Val) (Val, error) {
+// 	rhs, ok := other.(*hpNumber)
+// 	if !ok {
+// 		return nil, hps.IllegalOperation(other)
+// 	}
+// }
+// func (hps *hpNumber) gte(other Val) (Val, error) {
+// 	rhs, ok := other.(*hpNumber)
+// 	if !ok {
+// 		return nil, hps.IllegalOperation(other)
+// 	}
+// }
+// func (hps *hpNumber) and(other Val) (Val, error) {
+// 	rhs, ok := other.(*hpNumber)
+// 	if !ok {
+// 		return nil, hps.IllegalOperation(other)
+// 	}
+// }
+// func (hps *hpNumber) or(other Val) (Val, error) {
+// 	rhs, ok := other.(*hpNumber)
+// 	if !ok {
+// 		return nil, hps.IllegalOperation(other)
+// 	}
+// }
+
 // hope list
 type hpList struct {
 	elements []Val
