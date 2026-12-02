@@ -1,6 +1,7 @@
 package interpreter
 
 import (
+	"math"
 	"strings"
 
 	"github.com/Ali-Al-Hadi-Al-Husseini/Hope-Language/hope-go/src/LangErr"
@@ -158,7 +159,7 @@ func (hps *hpNumber) sub(other Val) (Val, error) {
 	if !ok {
 		return nil, hps.IllegalOperation(other)
 	}
-	return &hpNumber{value: rhs.value - hps.value,
+	return &hpNumber{value: hps.value - rhs.value,
 		BaseValue: BaseValue{context: hps.context,
 			StartPos: hps.StartPos,
 			EndPos:   rhs.EndPos,
@@ -169,7 +170,7 @@ func (hps *hpNumber) div(other Val) (Val, error) {
 	if !ok {
 		return nil, hps.IllegalOperation(other)
 	}
-	return &hpNumber{value: rhs.value / hps.value,
+	return &hpNumber{value: hps.value / rhs.value,
 		BaseValue: BaseValue{context: hps.context,
 			StartPos: hps.StartPos,
 			EndPos:   rhs.EndPos,
@@ -187,19 +188,30 @@ func (hps *hpNumber) mul(other Val) (Val, error) {
 		}}, nil
 }
 
-// func (hps *hpNumber) mod(other Val) (Val, error) {
-// 	rhs, ok := other.(*hpNumber)
-// 	if !ok {
-// 		return nil, hps.IllegalOperation(other)
-// 	}
-// }
+func (hps *hpNumber) mod(other Val) (Val, error) {
+	rhs, ok := other.(*hpNumber)
+	if !ok {
+		return nil, hps.IllegalOperation(other)
+	}
+	return &hpNumber{value: float64(int(hps.value) % int(rhs.value)),
+		BaseValue: BaseValue{context: hps.context,
+			StartPos: hps.StartPos,
+			EndPos:   rhs.EndPos,
+		}}, nil
+}
 
-// func (hps *hpNumber) pow(other Val) (Val, error) {
-// 	rhs, ok := other.(*hpNumber)
-// 	if !ok {
-// 		return nil, hps.IllegalOperation(other)
-// 	}
-// }
+func (hps *hpNumber) pow(other Val) (Val, error) {
+	rhs, ok := other.(*hpNumber)
+	if !ok {
+		return nil, hps.IllegalOperation(other)
+	}
+	return &hpNumber{value: math.Pow(rhs.value, hps.value),
+		BaseValue: BaseValue{context: hps.context,
+			StartPos: hps.StartPos,
+			EndPos:   rhs.EndPos,
+		}}, nil
+}
+
 // func (hps *hpNumber) ee(other Val) (Val, error) {
 // 	rhs, ok := other.(*hpNumber)
 // 	if !ok {
@@ -231,12 +243,7 @@ func (hps *hpNumber) mul(other Val) (Val, error) {
 // 		return nil, hps.IllegalOperation(other)
 // 	}
 // }
-// func (hps *hpNumber) gte(other Val) (Val, error) {
-// 	rhs, ok := other.(*hpNumber)
-// 	if !ok {
-// 		return nil, hps.IllegalOperation(other)
-// 	}
-// }
+
 // func (hps *hpNumber) gte(other Val) (Val, error) {
 // 	rhs, ok := other.(*hpNumber)
 // 	if !ok {
