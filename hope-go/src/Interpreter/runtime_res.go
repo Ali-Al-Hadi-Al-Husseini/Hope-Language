@@ -2,21 +2,21 @@ package interpreter
 
 type RuntimeResult struct {
 	Values          []RuntimeResult
-	value           string
+	value           Val
 	Err             error
-	funcReturnValue string
+	funcReturnValue Val
 	ShouldContinue  bool
 	ShouldBreak     bool
 }
 
 func (res *RuntimeResult) reset() {
-	res.value = ""
+	res.value = nil
 	res.Err = nil
-	res.funcReturnValue = ""
+	res.funcReturnValue = nil
 	res.ShouldContinue = false
 	res.ShouldBreak = false
 }
-func (res *RuntimeResult) Register(new_res RuntimeResult) string {
+func (res *RuntimeResult) Register(new_res RuntimeResult) Val {
 	if res.ShouldReturn() {
 		res.Err = new_res.Err
 	}
@@ -27,11 +27,11 @@ func (res *RuntimeResult) Register(new_res RuntimeResult) string {
 
 }
 func (res *RuntimeResult) ShouldReturn() bool {
-	return (res.Err != nil || res.ShouldBreak || res.ShouldContinue || res.funcReturnValue != "")
+	return (res.Err != nil || res.ShouldBreak || res.ShouldContinue || res.funcReturnValue != nil)
 
 }
 
-func (res *RuntimeResult) successReturn(val string) RuntimeResult {
+func (res *RuntimeResult) successReturn(val Val) RuntimeResult {
 	res.reset()
 	res.funcReturnValue = val
 	return *res
