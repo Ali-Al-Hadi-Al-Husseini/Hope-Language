@@ -9,6 +9,12 @@ type RuntimeResult struct {
 	ShouldBreak     bool
 }
 
+func (res *RuntimeResult) success(val Val) RuntimeResult {
+	res.reset()
+	res.value = val
+	res.Values = append(res.Values, RuntimeResult{value: val})
+	return *res
+}
 func (res *RuntimeResult) reset() {
 	res.value = nil
 	res.Err = nil
