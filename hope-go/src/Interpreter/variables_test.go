@@ -1,6 +1,11 @@
 package interpreter
 
-import "github.com/Ali-Al-Hadi-Al-Husseini/Hope-Language/hope-go/src/LangErr"
+import (
+	"fmt"
+	"testing"
+
+	"github.com/Ali-Al-Hadi-Al-Husseini/Hope-Language/hope-go/src/LangErr"
+)
 
 var varCases = []testCase{
 	{"let x = 0; print(x+1)", []string{"int:0", "int:1"}, nil},
@@ -16,4 +21,13 @@ var varCases = []testCase{
 	{"abc = x ;", []string{}, &LangErr.LangError{Name: "InvalidSyntaxErorr"}},
 	{"x = abc; print(x+1)", []string{}, &LangErr.LangError{Name: "RunTimeError"}},
 	{"let x = 1; print(abc+1)", []string{}, &LangErr.LangError{Name: "RunTimeError"}},
+}
+
+func TestVar(t *testing.T) {
+	for i, Case := range varCases {
+		name := fmt.Sprintf("case_%02d", i)
+		t.Run(name, func(t *testing.T) {
+			runner(Case, t)
+		})
+	}
 }
