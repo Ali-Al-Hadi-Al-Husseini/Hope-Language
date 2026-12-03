@@ -1,10 +1,14 @@
 package interpreter
 
 import (
+	"fmt"
 	"strconv"
 
+	"github.com/Ali-Al-Hadi-Al-Husseini/Hope-Language/hope-go/src/LangErr"
 	"github.com/Ali-Al-Hadi-Al-Husseini/Hope-Language/hope-go/src/parser"
 )
+
+var GlobalSymbolTable SymbolTable
 
 type Interpreter struct {
 }
@@ -19,6 +23,11 @@ func (inter *Interpreter) Visit(node parser.Node, context Context) RuntimeResult
 		res = inter.visitStringNode(*n, context)
 	case *parser.NumberNode:
 		res = inter.visitNumberNode(*n, context)
+	case *parser.VarAccessNode:
+		res = inter.visitVarAccessNode(*n, context)
+
+	case *parser.VarAssignNode:
+		res = inter.visitVarAssignNode(*n, context)
 	}
 
 	return res
@@ -71,4 +80,42 @@ func (inter *Interpreter) visitNumberNode(node parser.NumberNode, context Contex
 			},
 		},
 	)
+}
+
+func (inter *Interpreter) visitVarAccessNode(node parser.VarAccessNode, context Context) RuntimeResult {
+	var res RuntimeResult
+	varName := node.Token.Value
+	Value, ok := context.Table.Get(varName)
+
+	if !ok {
+		return res.failure(&LangErr.LangError{
+			StartPos: node.StartPos,
+			EndPos:   node.EndPos,
+			Name:     "RunTimeError",
+			Details:  fmt.Sprintf("%s is not defined", varName),
+		})
+	}
+	// todo i need to change the contecxt of the value
+	// possible solution is to create a set context in val interface
+	return res.success(Value)
+}
+func (inter *Interpreter) visitVarAssignNode(node parser.VarAssignNode, context Context) RuntimeResult {
+	var res RuntimeResult
+	varName := node.Token.Value
+	Value := res.Register(inter.Visit(node.ValueNode, context))
+
+	if res.ShouldReturn() {
+		return res
+	}
+	if !GlobalSymbolTable.Has(varName) {
+		return res.failure(&LangErr.LangError{
+			StartPos: node.StartPos,
+			EndPos:   node.EndPos,
+			Name:     "RunTimeError",
+			Details:  fmt.Sprintf("Variable %s refernced before assignment", varName),
+		})
+
+	}
+	GlobalSymbolTable.Set(varName, Value)
+	return res.success(Value)
 }
