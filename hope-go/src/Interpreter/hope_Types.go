@@ -140,6 +140,7 @@ func (hps *hpString) length() hpNumber {
 // hope Number
 type hpNumber struct {
 	value float64
+	Type  string
 	BaseValue
 }
 
