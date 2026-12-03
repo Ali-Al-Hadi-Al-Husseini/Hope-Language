@@ -48,7 +48,6 @@ func TestArthemtics(t *testing.T) {
 		})
 	}
 }
-
 func runner(Case testCase, t *testing.T) {
 	lexer := lexer.CreateLexer("test.hope", Case.code)
 	tokens, err := lexer.Tokenize()
@@ -64,8 +63,8 @@ func runner(Case testCase, t *testing.T) {
 	}
 	inter := Interpreter{}
 	context := Context{Display: "<module>", Table: &SymbolTable{}}
-	inter.Visit(ast.Node, context)
-	res := 0 //i nter.Visit()
+
+	res := inter.Visit(ast.Node, context)
 
 	if !reflect.DeepEqual(res, Case.expected) {
 		t.Error("test case Failed")
