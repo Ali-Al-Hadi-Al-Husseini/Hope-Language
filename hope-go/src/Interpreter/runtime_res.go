@@ -1,7 +1,7 @@
 package interpreter
 
 type RuntimeResult struct {
-	Values          []string
+	Values          []RuntimeResult
 	value           string
 	Err             error
 	funcReturnValue string
