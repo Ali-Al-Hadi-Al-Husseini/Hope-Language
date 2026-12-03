@@ -28,6 +28,8 @@ func (inter *Interpreter) Visit(node parser.Node, context Context) RuntimeResult
 
 	case *parser.VarAssignNode:
 		res = inter.visitVarAssignNode(*n, context)
+	default:
+		return res.failure(&LangErr.LangError{Name: "UnimplmentedError", Details: "Unimplmented"})
 	}
 
 	return res
