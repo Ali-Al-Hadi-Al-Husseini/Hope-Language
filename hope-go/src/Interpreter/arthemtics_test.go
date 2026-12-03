@@ -63,7 +63,8 @@ func runner(Case testCase, t *testing.T) {
 		return
 	}
 	inter := Interpreter{}
-	inter.Visit(ast.Node)
+	context := Context{Display: "<module>", Table: &SymbolTable{}}
+	inter.Visit(ast.Node, context)
 	res := 0 //i nter.Visit()
 
 	if !reflect.DeepEqual(res, Case.expected) {
