@@ -3,11 +3,11 @@ package interpreter
 import position "github.com/Ali-Al-Hadi-Al-Husseini/Hope-Language/hope-go/src/Position"
 
 type SymbolTable struct {
-	symbols map[string]string
+	symbols map[string]Val
 	parent  *SymbolTable
 }
 
-func (tab *SymbolTable) Get(key string) (string, bool) {
+func (tab *SymbolTable) Get(key string) (Val, bool) {
 
 	parent := tab
 	for parent != nil {
@@ -18,11 +18,11 @@ func (tab *SymbolTable) Get(key string) (string, bool) {
 		parent = parent.parent
 
 	}
-	return "", false
+	return nil, false
 
 }
 
-func (tab *SymbolTable) Set(key string, val string) {
+func (tab *SymbolTable) Set(key string, val Val) {
 	tab.symbols[key] = val
 }
 func (tab *SymbolTable) Remove(key string) {
