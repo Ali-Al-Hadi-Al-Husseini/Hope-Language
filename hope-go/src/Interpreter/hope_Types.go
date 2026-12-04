@@ -1,6 +1,7 @@
 package interpreter
 
 import (
+	"fmt"
 	"math"
 	"strings"
 
@@ -26,6 +27,7 @@ type Val interface {
 	mod(other Val) (Val, error)
 	not() (Val, error)
 	isTrue() (bool, error)
+	string() string
 }
 type BaseValue struct {
 	context  *Context
@@ -77,6 +79,9 @@ func (val *BaseValue) or(other Val) (Val, error) {
 }
 func (val *BaseValue) mod(other Val) (Val, error) {
 	return nil, val.IllegalOperation(other)
+}
+func (val *BaseValue) string() string {
+	return "$$$"
 }
 func (val *BaseValue) not() (Val, error) {
 	return nil, &LangErr.LangError{
@@ -135,6 +140,9 @@ func (hps *hpString) mul(other Val) (Val, error) {
 }
 func (hps *hpString) length() hpNumber {
 	return hpNumber{value: float64(len(hps.value))}
+}
+func (hps *hpString) string() string {
+	return "string:" + hps.value
 }
 
 // hope Number
@@ -305,6 +313,15 @@ func (hps *hpNumber) or(other Val) (Val, error) {
 			EndPos:   rhs.EndPos,
 		}}, nil
 }
+func (hps *hpNumber) string() string {
+	var resStr string
+	if hps.Type == "FLOAT" {
+		resStr = fmt.Sprintf("float:%v", hps.value)
+	} else {
+		resStr = fmt.Sprintf("int:%v", int(hps.value))
+	}
+	return resStr
+}
 func numToBool(num float64) bool {
 	if num <= 0 {
 		return false
@@ -322,6 +339,21 @@ func boolToNum(cond bool) float64 {
 type hpList struct {
 	elements []Val
 	BaseValue
+}
+
+func (hps *hpList) string() string {
+	if len(hps.elements) == 0 {
+		return ""
+	}
+	if len(hps.elements) == 1 {
+		return hps.elements[0].string()
+	}
+	var resStr = make([]string, len(hps.elements))
+
+	for i, elem := range hps.elements {
+		resStr[i] = elem.string()
+	}
+	return fmt.Sprintf("%v", resStr)
 }
 
 // adding two arrs [1,2] + [7,9] = [1,2,7,9]
