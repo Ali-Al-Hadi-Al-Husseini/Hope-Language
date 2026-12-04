@@ -8,7 +8,7 @@ import (
 	"github.com/Ali-Al-Hadi-Al-Husseini/Hope-Language/hope-go/src/parser"
 )
 
-var GlobalSymbolTable SymbolTable
+var GlobalSymbolTable = SymbolTable{Symbols: make(map[string]Val)}
 
 type Interpreter struct {
 }
@@ -103,20 +103,11 @@ func (inter *Interpreter) visitVarAccessNode(node parser.VarAccessNode, context 
 }
 func (inter *Interpreter) visitVarAssignNode(node parser.VarAssignNode, context Context) RuntimeResult {
 	var res RuntimeResult
-	varName := node.Token.Value
+	varName := node.NameToken.Value
 	Value := res.Register(inter.Visit(node.ValueNode, context))
 
 	if res.ShouldReturn() {
 		return res
-	}
-	if !GlobalSymbolTable.Has(varName) {
-		return res.failure(&LangErr.LangError{
-			StartPos: node.StartPos,
-			EndPos:   node.EndPos,
-			Name:     "RunTimeError",
-			Details:  fmt.Sprintf("Variable %s refernced before assignment", varName),
-		})
-
 	}
 	GlobalSymbolTable.Set(varName, Value)
 	return res.success(Value)
