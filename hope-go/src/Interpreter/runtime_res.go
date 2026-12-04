@@ -1,5 +1,7 @@
 package interpreter
 
+import "fmt"
+
 type RuntimeResult struct {
 	Values          []RuntimeResult
 	value           Val
@@ -9,6 +11,22 @@ type RuntimeResult struct {
 	ShouldBreak     bool
 }
 
+func (res *RuntimeResult) ResString() []string {
+	var resultString = make([]string, len(res.Values))
+
+	for i, val := range res.Values {
+		var resStr string
+
+		if len(val.Values) > 1 {
+			resStr = fmt.Sprintf("%v", val.ResString())
+		} else {
+			resStr = val.value.string()
+		}
+
+		resultString[i] = resStr
+	}
+	return resultString
+}
 func (res *RuntimeResult) success(val Val) RuntimeResult {
 	res.reset()
 	res.value = val
