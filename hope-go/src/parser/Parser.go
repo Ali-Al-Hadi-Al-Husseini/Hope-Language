@@ -390,7 +390,7 @@ func (par *Parser) Most() ParserResult {
 				return *res.Succses(&VarAssignNode{
 					NameToken: token,
 					ValueNode: newValue,
-					opTok:     opTok,
+					OpToken:   &opTok,
 				})
 
 			}
