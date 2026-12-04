@@ -17,6 +17,8 @@ type testCase struct {
 }
 
 var ArthmeticCases = []testCase{
+	{"let x = 0;", []string{"int:0"}, nil},
+
 	{"(2+1)", []string{"int:3"}, nil},
 	{"(-2+1)", []string{"int:-1"}, nil},
 	{"(7 * 2)", []string{"int:14"}, nil},
@@ -62,9 +64,9 @@ func runner(Case testCase, t *testing.T) {
 		return
 	}
 	inter := Interpreter{}
-	context := Context{Display: "<module>", Table: &SymbolTable{}}
-
-	res := inter.Visit(ast.Node, context)
+	context := Context{Display: "<module>", Table: &SymbolTable{Symbols: make(map[string]Val)}}
+	interRes := inter.Visit(ast.Node, context)
+	res := interRes.ResString()
 
 	if !reflect.DeepEqual(res, Case.expected) {
 		t.Error("test case Failed")
