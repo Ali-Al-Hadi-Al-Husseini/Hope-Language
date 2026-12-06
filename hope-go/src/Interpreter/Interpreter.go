@@ -45,6 +45,8 @@ func (inter *Interpreter) Visit(node parser.Node, context Context) RuntimeResult
 		res = inter.visitVarAssignNode(*n, context)
 	case *parser.BinOpertaionNode:
 		res = inter.visitBinOpertaionNode(*n, context)
+	case *parser.UnaryOperationNode:
+		res = inter.visitUnaryOperationNode(*n, context)
 	default:
 		return res.failure(&LangErr.LangError{Name: "UnimplmentedError", Details: "Unimplmented"})
 	}
@@ -161,6 +163,26 @@ func (inter *Interpreter) visitBinOpertaionNode(node parser.BinOpertaionNode, co
 		return res.failure(err)
 	}
 	return res.success(val)
+}
+
+func (inter *Interpreter) visitUnaryOperationNode(node parser.UnaryOperationNode, context Context) RuntimeResult {
+	res := RuntimeResult{}
+	num := res.Register(inter.Visit(node.Node, context))
+	if res.ShouldReturn() {
+		return res
+	}
+	var err error
+
+	if node.OpToken.Type == lexer.TOKEN_MINUS {
+		num, err = num.mul(&hpNumber{value: -1, Type: lexer.TOKEN_INT})
+	} else if node.OpToken.Matches(lexer.TOKEN_KEYWORD, "not") {
+		num, err = num.not()
+	}
+	if err != nil {
+		return res.failure(err)
+	}
+
+	return res.success(num)
 }
 
 func performBinOp(token lexer.Token, left Val, right Val) (Val, error) {
