@@ -40,13 +40,15 @@ func (inter *Interpreter) Visit(node parser.Node, context Context) RuntimeResult
 		res = inter.visitNumberNode(*n, context)
 	case *parser.VarAccessNode:
 		res = inter.visitVarAccessNode(*n, context)
-
 	case *parser.VarAssignNode:
 		res = inter.visitVarAssignNode(*n, context)
+	case *parser.ListAcssesNode:
+		res = inter.visitListAcssesNode(*n, context)
 	case *parser.BinOpertaionNode:
 		res = inter.visitBinOpertaionNode(*n, context)
 	case *parser.UnaryOperationNode:
 		res = inter.visitUnaryOperationNode(*n, context)
+
 	default:
 		return res.failure(&LangErr.LangError{Name: "UnimplmentedError", Details: "Unimplmented"})
 	}
@@ -184,7 +186,25 @@ func (inter *Interpreter) visitUnaryOperationNode(node parser.UnaryOperationNode
 
 	return res.success(num)
 }
+func (inter *Interpreter) visitListAcssesNode(node parser.ListAcssesNode, context Context) RuntimeResult {
+	res := RuntimeResult{}
+	listName := node.Ident
+	listVal, ok := context.Table.Get(listName)
 
+	if !ok {
+		return res.failure(&LangErr.LangError{Name: "RuntimeError", Details: fmt.Sprintf("%s not decalred yet", listName)})
+	}
+	list, ok := listVal.(*hpList)
+	if !ok {
+		return res.failure(&LangErr.LangError{Name: "RuntimeError", Details: fmt.Sprintf("%s object is not subscriptable", listName)})
+	}
+	idx, err := strconv.Atoi(node.Index)
+	if err != nil {
+		return res.failure(&LangErr.LangError{Name: "RuntimeError", Details: fmt.Sprintf("%s object is not int index ", listName)})
+	}
+
+	return res.success(list.elements[idx])
+}
 func performBinOp(token lexer.Token, left Val, right Val) (Val, error) {
 	var val Val
 	var err error
