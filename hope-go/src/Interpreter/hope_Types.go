@@ -132,7 +132,7 @@ func (hps *hpString) mul(other Val) (Val, error) {
 		return nil, hps.IllegalOperation(other)
 	}
 	var newStr strings.Builder
-	for i := 1; i < int(rhs.value); i++ {
+	for i := 0; i < int(rhs.value); i++ {
 		newStr.WriteString(hps.value)
 	}
 
@@ -180,6 +180,7 @@ func (hps *hpNumber) div(other Val) (Val, error) {
 		return nil, hps.IllegalOperation(other)
 	}
 	return &hpNumber{value: hps.value / rhs.value,
+		Type: "FLOAT",
 		BaseValue: BaseValue{context: hps.context,
 			StartPos: hps.StartPos,
 			EndPos:   rhs.EndPos,
@@ -351,7 +352,11 @@ func (hps *hpList) string() string {
 	var resStr = make([]string, len(hps.elements))
 
 	for i, elem := range hps.elements {
-		resStr[i] = elem.string()
+		if elem == nil {
+			resStr[i] = "<nil>"
+		} else {
+			resStr[i] = elem.string()
+		}
 	}
 	return fmt.Sprintf("%v", resStr)
 }
