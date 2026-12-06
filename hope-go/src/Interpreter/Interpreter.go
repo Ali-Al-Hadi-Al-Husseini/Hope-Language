@@ -2,6 +2,7 @@ package interpreter
 
 import (
 	"fmt"
+	"maps"
 	"strconv"
 
 	"github.com/Ali-Al-Hadi-Al-Husseini/Hope-Language/hope-go/src/LangErr"
@@ -9,9 +10,22 @@ import (
 	"github.com/Ali-Al-Hadi-Al-Husseini/Hope-Language/hope-go/src/parser"
 )
 
-var GlobalSymbolTable = SymbolTable{Symbols: make(map[string]Val)}
+var GlobalConsts = map[string]Val{
+	"true":  &hpNumber{value: 1, Type: "BOOL"},
+	"True":  &hpNumber{value: 1, Type: "BOOL"},
+	"False": &hpNumber{value: 0, Type: "BOOL"},
+	"false": &hpNumber{value: 0, Type: "BOOL"},
+	"null":  &hpNumber{value: 0, Type: "NULL"},
+}
+
+func createInterPreter() Interpreter {
+	Table := maps.Clone(GlobalConsts)
+	return Interpreter{GlobalSymbolTable: SymbolTable{Symbols: Table}}
+
+}
 
 type Interpreter struct {
+	GlobalSymbolTable SymbolTable
 }
 
 func (inter *Interpreter) Visit(node parser.Node, context Context) RuntimeResult {
