@@ -213,7 +213,7 @@ func (inter *Interpreter) visitForNode(node parser.ForNode, context Context) Run
 	startVal := res.Register(inter.Visit(node.StartValueNode, context))
 	start, ok := startVal.(*hpNumber)
 	if !ok {
-		return res.failure(&LangErr.LangError{Name: "RuntimeError", Details: fmt.Sprintf("Can only use interger as for-loop starting index")})
+		return res.failure(&LangErr.LangError{Name: "RuntimeError", Details: "Can only use interger as for-loop starting index"})
 	}
 	if res.ShouldReturn() {
 		return res
@@ -222,7 +222,7 @@ func (inter *Interpreter) visitForNode(node parser.ForNode, context Context) Run
 	endVal := res.Register(inter.Visit(node.EndValueNode, context))
 	end, ok := endVal.(*hpNumber)
 	if !ok {
-		return res.failure(&LangErr.LangError{Name: "RuntimeError", Details: fmt.Sprintf("Can only use interger as for-loop ending index")})
+		return res.failure(&LangErr.LangError{Name: "RuntimeError", Details: "Can only use interger as for-loop ending index"})
 	}
 	if res.ShouldReturn() {
 		return res
@@ -235,7 +235,7 @@ func (inter *Interpreter) visitForNode(node parser.ForNode, context Context) Run
 		skipVal := res.Register(inter.Visit(node.SkipValueNode, context))
 		skip, ok = skipVal.(*hpNumber)
 		if !ok {
-			return res.failure(&LangErr.LangError{Name: "RuntimeError", Details: fmt.Sprintf("Can only use interger as for-loop skip value")})
+			return res.failure(&LangErr.LangError{Name: "RuntimeError", Details: "Can only use interger as for-loop skip value"})
 		}
 	}
 	varNameVal := res.Register(inter.Visit(node.VarNameNode, context))
