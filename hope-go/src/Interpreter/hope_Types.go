@@ -189,6 +189,9 @@ func (hps *hpNumber) div(other Val) (Val, error) {
 	if !ok {
 		return nil, hps.IllegalOperation(other)
 	}
+	if rhs.value == 0 {
+		return nil, &LangErr.LangError{Name: "RunTimeError", Details: "Divison By Zero"}
+	}
 	numType := "FLOAT"
 
 	return &hpNumber{value: hps.value / rhs.value, Type: numType,
