@@ -9,15 +9,15 @@ var funcCases = []testCase{
 
 	{` func add(a,b) >>  a + b
                 let z = add(1,2)   
-                `, []string{"func:add(a,b)", "int:3"}, nil},
+                `, []string{"func:add(a,b)", "INTEGER:3"}, nil},
 	{`let add =  func (a,b) >>  a + b
                 let z = add(1,2)   
-                `, []string{"func:add(a,b)", "int:3"}, nil},
+                `, []string{"func:add(a,b)", "INTEGER:3"}, nil},
 	{`let add =  func (a,b) >> 
                 return a + b
                 <<
                 let z = add(1,2)   
-                `, []string{"func:add(a,b)", "int:3"}, nil},
+                `, []string{"func:add(a,b)", "INTEGER:3"}, nil},
 	{`func add (a,b) >> 
 
                     if a > b >>
@@ -27,7 +27,7 @@ var funcCases = []testCase{
                     <<
                 <<
                 let z = add(1,2)   
-                `, []string{"func:add(a,b)", "int:2"}, nil},
+                `, []string{"func:add(a,b)", "INTEGER:2"}, nil},
 }
 
 func TestFunc(t *testing.T) {

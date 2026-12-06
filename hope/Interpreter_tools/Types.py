@@ -66,6 +66,7 @@ class Value():
         raise Exception('No copy method defined')
 
     def is_true(self) -> bool:
+        
         return False
 
     def illegal_operation(self, other=None) -> RunTimeError:
@@ -210,7 +211,7 @@ class Number(Value):
             self.value = value
     
         if type(value) == str:
-            if (float(value) % 1) != 0:
+            if (float(value) % 1) != 0:     
                 self.value = float(value)
             else:
                 self.value = int(value)   

@@ -8,14 +8,14 @@ import (
 )
 
 var varCases = []testCase{
-	{"let x = 0;", []string{"int:0"}, nil},
+	{"let x = 0;", []string{"INTEGER:0"}, nil},
 	{"let x = 'test_case'; ", []string{"string:test_case"}, nil},
-	{"let x = 17; ", []string{"int:17"}, nil},
-	{"let a = 18; a += 1 ; ", []string{"int:18", "int:19"}, nil},
-	{"let a = 18; a *= 1 ; ", []string{"int:18", "int:18"}, nil},
-	{"let a = 18; a *= 2 ;", []string{"int:18", "int:36"}, nil},
-	{"let a = 18; a /= 2 ; ", []string{"int:18", "float:9"}, nil},
-	{"let a = 18; a -= 2 ; ", []string{"int:18", "int:16"}, nil},
+	{"let x = 17; ", []string{"INTEGER:17"}, nil},
+	{"let a = 18; a += 1 ; ", []string{"INTEGER:18", "INTEGER:19"}, nil},
+	{"let a = 18; a *= 1 ; ", []string{"INTEGER:18", "INTEGER:18"}, nil},
+	{"let a = 18; a *= 2 ;", []string{"INTEGER:18", "INTEGER:36"}, nil},
+	{"let a = 18; a /= 2 ; ", []string{"INTEGER:18", "FLOAT:9"}, nil},
+	{"let a = 18; a -= 2 ; ", []string{"INTEGER:18", "INTEGER:16"}, nil},
 	{"let a = 'hello'; a *= 2 ;", []string{"string:hello", "string:hellohello"}, nil},
 	{"let x = abc; ", []string{}, &LangErr.LangError{Name: "RunTimeError", Details: "abc is not defined"}},
 	{"abc = x ;", []string{}, &LangErr.LangError{Name: "RunTimeError", Details: "x is not defined"}},
