@@ -29,8 +29,8 @@ var ArthmeticCases = []testCase{
 	{" 'abc' * 'xyz' ", []string{}, &LangErr.LangError{Name: "RunTimeError", Details: "Illegal Operation"}},
 
 	// unary operation
-	// {"(9 / 3  * -2 )", []string{"FLOAT:-6"}, nil},
-	// {"(-2+1)", []string{"INTEGER:-1"}, nil},
+	{"(9 / 3  * -2 )", []string{"FLOAT:-6"}, nil},
+	{"(-2+1)", []string{"INTEGER:-1"}, nil},
 }
 
 func TestArthemtics(t *testing.T) {
