@@ -12,18 +12,27 @@ type RuntimeResult struct {
 }
 
 func (res *RuntimeResult) ResString() []string {
-	var resultString = make([]string, len(res.Values))
+	var resultString []string
 
-	for i, val := range res.Values {
-		var resStr string
-
+	for _, val := range res.Values {
 		if len(val.Values) > 1 {
-			resStr = fmt.Sprintf("%v", val.ResString())
+			resultString = append(resultString, fmt.Sprintf("%v", val.ResString()))
 		} else {
-			resStr = val.value.string()
-		}
+			switch v := val.value.(type) {
+			case *hpList:
+				for _, Lval := range v.elements {
+					if Lval == nil {
+						resultString = append(resultString, "<nil>")
 
-		resultString[i] = resStr
+					} else {
+						resultString = append(resultString, Lval.string())
+					}
+				}
+			default:
+				resultString = append(resultString, v.string())
+
+			}
+		}
 	}
 	return resultString
 }
@@ -41,7 +50,7 @@ func (res *RuntimeResult) reset() {
 	res.ShouldBreak = false
 }
 func (res *RuntimeResult) Register(new_res RuntimeResult) Val {
-	if res.ShouldReturn() {
+	if new_res.ShouldReturn() {
 		res.Err = new_res.Err
 	}
 	res.funcReturnValue = new_res.funcReturnValue
