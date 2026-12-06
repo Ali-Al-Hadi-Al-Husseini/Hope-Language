@@ -32,6 +32,8 @@ func (inter *Interpreter) Visit(node parser.Node, context Context) RuntimeResult
 	var res RuntimeResult
 
 	switch n := node.(type) {
+	case *parser.ForNode:
+		res = inter.visitForNode(*n, context)
 	case *parser.ListNode:
 		res = inter.visitListNode(*n, context)
 	case *parser.StringNode:
@@ -44,6 +46,7 @@ func (inter *Interpreter) Visit(node parser.Node, context Context) RuntimeResult
 		res = inter.visitVarAssignNode(*n, context)
 	case *parser.ListAcssesNode:
 		res = inter.visitListAcssesNode(*n, context)
+
 	case *parser.BinOpertaionNode:
 		res = inter.visitBinOpertaionNode(*n, context)
 	case *parser.UnaryOperationNode:
@@ -204,6 +207,65 @@ func (inter *Interpreter) visitListAcssesNode(node parser.ListAcssesNode, contex
 	}
 
 	return res.success(list.elements[idx])
+}
+func (inter *Interpreter) visitForNode(node parser.ForNode, context Context) RuntimeResult {
+	res := RuntimeResult{}
+	startVal := res.Register(inter.Visit(node.StartValueNode, context))
+	start, ok := startVal.(*hpNumber)
+	if !ok {
+		return res.failure(&LangErr.LangError{Name: "RuntimeError", Details: fmt.Sprintf("Can only use interger as for-loop starting index")})
+	}
+	if res.ShouldReturn() {
+		return res
+	}
+
+	endVal := res.Register(inter.Visit(node.EndValueNode, context))
+	end, ok := endVal.(*hpNumber)
+	if !ok {
+		return res.failure(&LangErr.LangError{Name: "RuntimeError", Details: fmt.Sprintf("Can only use interger as for-loop ending index")})
+	}
+	if res.ShouldReturn() {
+		return res
+	}
+	var skip *hpNumber
+
+	if node.SkipValueNode == nil {
+		skip = &hpNumber{value: 1, Type: lexer.TOKEN_INT}
+	} else {
+		skipVal := res.Register(inter.Visit(node.SkipValueNode, context))
+		skip, ok = skipVal.(*hpNumber)
+		if !ok {
+			return res.failure(&LangErr.LangError{Name: "RuntimeError", Details: fmt.Sprintf("Can only use interger as for-loop skip value")})
+		}
+	}
+	varNameVal := res.Register(inter.Visit(node.VarNameNode, context))
+	varName, _ := varNameVal.(*hpString) // skipping check because it is checked in parser
+
+	context.Table.Set(varName.value, start)
+	idx := start
+	var Values []Val
+
+	for forConditon(idx.value, skip.value, end.value) {
+		currVal := res.Register(inter.Visit(node.BodyNode, context))
+		if res.ShouldReturn() && res.ShouldBreak == false && res.ShouldContinue == false {
+			return res
+		}
+		if res.ShouldBreak {
+			break
+		}
+		if res.ShouldContinue {
+			continue
+		}
+		Values = append(Values, currVal)
+
+		idx.value += skip.value
+		context.Table.Set(varName.value, idx)
+	}
+
+	return res.success(&hpList{elements: Values})
+}
+func forConditon(curr float64, skip float64, end float64) bool {
+	return (skip > 0 && curr <= end) || (skip < 0 && curr >= end)
 }
 func performBinOp(token lexer.Token, left Val, right Val) (Val, error) {
 	var val Val
