@@ -85,14 +85,14 @@ func (val *BaseValue) string() string {
 }
 func (val *BaseValue) not() (Val, error) {
 	return nil, &LangErr.LangError{
-		Name:     "RunTimeErros",
+		Name:     "RunTimeError",
 		Details:  "Illegal Operation",
 		StartPos: val.StartPos,
 	}
 }
 func (val *BaseValue) isTrue() (bool, error) {
 	return false, &LangErr.LangError{
-		Name:     "RunTimeErros",
+		Name:     "RunTimeError",
 		Details:  "Illegal Operation",
 		StartPos: val.StartPos,
 	}
@@ -100,7 +100,7 @@ func (val *BaseValue) isTrue() (bool, error) {
 
 func (val *BaseValue) IllegalOperation(other Val) *LangErr.LangError {
 	return &LangErr.LangError{
-		Name:     "RunTimeErros",
+		Name:     "RunTimeError",
 		Details:  "Illegal Operation",
 		StartPos: val.StartPos,
 		// EndPos:   other.EndPos,
