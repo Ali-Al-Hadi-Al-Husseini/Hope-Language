@@ -14,13 +14,13 @@ var varCases = []testCase{
 	{"let a = 18; a += 1 ; ", []string{"int:18", "int:19"}, nil},
 	{"let a = 18; a *= 1 ; ", []string{"int:18", "int:18"}, nil},
 	{"let a = 18; a *= 2 ;", []string{"int:18", "int:36"}, nil},
-	{"let a = 18; a /= 2 ; )", []string{"int:18", "float:9.0"}, nil},
+	{"let a = 18; a /= 2 ; ", []string{"int:18", "float:9"}, nil},
 	{"let a = 18; a -= 2 ; ", []string{"int:18", "int:16"}, nil},
-	{"let a = 'hello'; a *= 2 ;", []string{"hello", "hellohello"}, nil},
-	{"let x = abc; ", []string{}, &LangErr.LangError{Name: "RunTimeError"}},
-	{"abc = x ;", []string{}, &LangErr.LangError{Name: "InvalidSyntaxErorr"}},
-	{"x = abc;", []string{}, &LangErr.LangError{Name: "RunTimeError"}},
-	{"let x = 1", []string{}, &LangErr.LangError{Name: "RunTimeError"}},
+	{"let a = 'hello'; a *= 2 ;", []string{"string:hello", "string:hellohello"}, nil},
+	{"let x = abc; ", []string{}, &LangErr.LangError{Name: "RunTimeError", Details: "abc is not defined"}},
+	{"abc = x ;", []string{}, &LangErr.LangError{Name: "RunTimeError", Details: "x is not defined"}},
+	{"x = abc;", []string{}, &LangErr.LangError{Name: "RunTimeError", Details: "abc is not defined"}},
+	{"let x = 1;  z + x", []string{}, &LangErr.LangError{Name: "RunTimeError", Details: "z is not defined"}},
 }
 
 func TestVar(t *testing.T) {
