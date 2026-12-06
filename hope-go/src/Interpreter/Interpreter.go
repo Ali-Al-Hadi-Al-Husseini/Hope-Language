@@ -5,6 +5,7 @@ import (
 	"strconv"
 
 	"github.com/Ali-Al-Hadi-Al-Husseini/Hope-Language/hope-go/src/LangErr"
+	"github.com/Ali-Al-Hadi-Al-Husseini/Hope-Language/hope-go/src/lexer"
 	"github.com/Ali-Al-Hadi-Al-Husseini/Hope-Language/hope-go/src/parser"
 )
 
@@ -28,6 +29,8 @@ func (inter *Interpreter) Visit(node parser.Node, context Context) RuntimeResult
 
 	case *parser.VarAssignNode:
 		res = inter.visitVarAssignNode(*n, context)
+	case *parser.BinOpertaionNode:
+		res = inter.visitBinOpertaionNode(*n, context)
 	default:
 		return res.failure(&LangErr.LangError{Name: "UnimplmentedError", Details: "Unimplmented"})
 	}
@@ -36,7 +39,8 @@ func (inter *Interpreter) Visit(node parser.Node, context Context) RuntimeResult
 }
 
 func (inter *Interpreter) visitListNode(node parser.ListNode, context Context) RuntimeResult {
-	var res RuntimeResult
+	res := RuntimeResult{}
+
 	elements := make([]Val, len(node.Elements))
 
 	for i, elem := range node.Elements {
@@ -54,7 +58,8 @@ func (inter *Interpreter) visitListNode(node parser.ListNode, context Context) R
 		}})
 }
 func (inter *Interpreter) visitStringNode(node parser.StringNode, context Context) RuntimeResult {
-	var res RuntimeResult
+	res := RuntimeResult{}
+
 	return res.success(
 		&hpString{
 			value: node.Token.Value,
@@ -69,7 +74,8 @@ func (inter *Interpreter) visitStringNode(node parser.StringNode, context Contex
 
 func (inter *Interpreter) visitNumberNode(node parser.NumberNode, context Context) RuntimeResult {
 
-	var res RuntimeResult
+	res := RuntimeResult{}
+
 	num, _ := strconv.ParseFloat(node.Token.Value, 64)
 	return res.success(
 		&hpNumber{
@@ -85,10 +91,10 @@ func (inter *Interpreter) visitNumberNode(node parser.NumberNode, context Contex
 }
 
 func (inter *Interpreter) visitVarAccessNode(node parser.VarAccessNode, context Context) RuntimeResult {
-	var res RuntimeResult
+	res := RuntimeResult{}
+
 	varName := node.Token.Value
 	Value, ok := context.Table.Get(varName)
-
 	if !ok {
 		return res.failure(&LangErr.LangError{
 			StartPos: node.StartPos,
@@ -102,13 +108,85 @@ func (inter *Interpreter) visitVarAccessNode(node parser.VarAccessNode, context 
 	return res.success(Value)
 }
 func (inter *Interpreter) visitVarAssignNode(node parser.VarAssignNode, context Context) RuntimeResult {
-	var res RuntimeResult
+	res := RuntimeResult{}
 	varName := node.NameToken.Value
 	Value := res.Register(inter.Visit(node.ValueNode, context))
 
+	if node.OpToken == nil {
+		if res.ShouldReturn() || res.Err != nil {
+			return res
+		}
+		context.Table.Set(varName, Value)
+		return res.success(Value)
+	}
+	varVal, ok := context.Table.Get(varName)
+	if !ok {
+		return res.failure(&LangErr.LangError{Name: "RunTimeError", Details: fmt.Sprintf("Var %s not declared yet", varName)})
+	}
+	val, err := performBinOp(*node.OpToken, varVal, Value)
+	if err != nil {
+		return res.failure(err)
+	}
+	return res.success(val)
+
+}
+
+func (inter *Interpreter) visitBinOpertaionNode(node parser.BinOpertaionNode, context Context) RuntimeResult {
+	res := RuntimeResult{}
+	left := res.Register(inter.Visit(node.LeftNode, context))
 	if res.ShouldReturn() {
 		return res
 	}
-	GlobalSymbolTable.Set(varName, Value)
-	return res.success(Value)
+	right := res.Register(inter.Visit(node.RightNode, context))
+	if res.ShouldReturn() {
+		return res
+	}
+	val, err := performBinOp(node.Operation, left, right)
+
+	if err != nil {
+		return res.failure(err)
+	}
+	return res.success(val)
+}
+
+func performBinOp(token lexer.Token, left Val, right Val) (Val, error) {
+	var val Val
+	var err error
+
+	switch token.Type {
+	case lexer.TOKEN_PLUS:
+		val, err = left.add(right)
+	case lexer.TOKEN_MINUS:
+		val, err = left.sub(right)
+	case lexer.TOKEN_MUL:
+		val, err = left.mul(right)
+	case lexer.TOKEN_DIV:
+		val, err = left.div(right)
+	case lexer.TOKEN_MODULE:
+		val, err = left.mod(right)
+	case lexer.TOKEN_POW:
+		val, err = left.pow(right)
+	case lexer.TOKEN_EE:
+		val, err = left.ee(right)
+	case lexer.TOKEN_NE:
+		val, err = left.ne(right)
+	case lexer.TOKEN_LT:
+		val, err = left.lt(right)
+	case lexer.TOKEN_LTE:
+		val, err = left.lte(right)
+	case lexer.TOKEN_GT:
+		val, err = left.gt(right)
+	case lexer.TOKEN_GTE:
+		val, err = left.gte(right)
+	case lexer.TOKEN_KEYWORD:
+		switch {
+		case token.Matches(lexer.TOKEN_KEYWORD, "and"):
+			val, err = left.and(right)
+		case token.Matches(lexer.TOKEN_KEYWORD, "or"):
+			val, err = left.or(right)
+
+		}
+
+	}
+	return val, err
 }
