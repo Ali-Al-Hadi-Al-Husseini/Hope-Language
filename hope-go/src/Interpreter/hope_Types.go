@@ -338,6 +338,20 @@ func (hps *hpNumber) or(other Val) (Val, error) {
 			EndPos:   rhs.EndPos,
 		}}, nil
 }
+func (hps *hpNumber) not() (Val, error) {
+
+	var result float64
+	if hps.value >= 1 {
+		result = 0
+	} else {
+		result = 1
+	}
+	return &hpNumber{value: result, Type: "BOOL",
+		BaseValue: BaseValue{context: hps.context,
+			StartPos: hps.StartPos,
+			EndPos:   hps.EndPos,
+		}}, nil
+}
 func (hps *hpNumber) string() string {
 	var resStr string
 	switch hps.Type {
