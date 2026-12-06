@@ -45,7 +45,7 @@ func runner(Case testCase, t *testing.T) {
 	res := interRes.ResString()
 
 	if !reflect.DeepEqual(res, Case.expected) {
-		t.Error("test case Failed")
+		t.Errorf("Interprter(%q) = %v; want %v\n", Case.code, res, Case.expected)
 	}
 
 }
