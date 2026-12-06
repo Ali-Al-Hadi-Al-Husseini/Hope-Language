@@ -1,6 +1,7 @@
 package interpreter
 
 import (
+	"errors"
 	"fmt"
 	"reflect"
 	"testing"
@@ -66,6 +67,16 @@ func runner(Case testCase, t *testing.T) {
 	inter := Interpreter{}
 	context := Context{Display: "<module>", Table: &SymbolTable{Symbols: make(map[string]Val)}}
 	interRes := inter.Visit(ast.Node, context)
+
+	if interRes.Err != nil {
+		var targetErr *LangErr.LangError
+		if errors.As(interRes.Err, &targetErr) {
+			if !reflect.DeepEqual(targetErr, Case.error) {
+				t.Errorf("Interprter(%q) = %v; want %v\n", Case.code, targetErr.Details, Case.error.Details)
+			}
+		}
+		return
+	}
 	res := interRes.ResString()
 
 	if !reflect.DeepEqual(res, Case.expected) {
