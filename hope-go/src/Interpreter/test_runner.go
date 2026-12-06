@@ -29,8 +29,8 @@ func runner(Case testCase, t *testing.T) {
 		t.Error("Parser produced err")
 		return
 	}
-	inter := Interpreter{}
-	context := Context{Display: "<module>", Table: &SymbolTable{Symbols: make(map[string]Val)}}
+	inter := createInterPreter()
+	context := Context{Display: "<module>", Table: &SymbolTable{Symbols: inter.GlobalSymbolTable.Symbols}}
 	interRes := inter.Visit(ast.Node, context)
 
 	if interRes.Err != nil {
