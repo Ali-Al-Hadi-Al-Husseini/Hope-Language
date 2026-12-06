@@ -263,7 +263,7 @@ func (hps *hpNumber) ne(other Val) (Val, error) {
 	if !ok {
 		return nil, hps.IllegalOperation(other)
 	}
-	return &hpNumber{value: boolToNum(hps.value != rhs.value), Type: "Bool",
+	return &hpNumber{value: boolToNum(hps.value != rhs.value), Type: "BOOL",
 		BaseValue: BaseValue{context: hps.context,
 			StartPos: hps.StartPos,
 			EndPos:   rhs.EndPos,
@@ -274,7 +274,7 @@ func (hps *hpNumber) lt(other Val) (Val, error) {
 	if !ok {
 		return nil, hps.IllegalOperation(other)
 	}
-	return &hpNumber{value: boolToNum(hps.value < rhs.value), Type: "Bool",
+	return &hpNumber{value: boolToNum(hps.value < rhs.value), Type: "BOOL",
 		BaseValue: BaseValue{context: hps.context,
 			StartPos: hps.StartPos,
 			EndPos:   rhs.EndPos,
@@ -287,7 +287,7 @@ func (hps *hpNumber) lte(other Val) (Val, error) {
 		return nil, hps.IllegalOperation(other)
 	}
 
-	return &hpNumber{value: boolToNum(hps.value <= rhs.value), Type: "Bool",
+	return &hpNumber{value: boolToNum(hps.value <= rhs.value), Type: "BOOL",
 		BaseValue: BaseValue{context: hps.context,
 			StartPos: hps.StartPos,
 			EndPos:   rhs.EndPos,
@@ -298,7 +298,7 @@ func (hps *hpNumber) gt(other Val) (Val, error) {
 	if !ok {
 		return nil, hps.IllegalOperation(other)
 	}
-	return &hpNumber{value: boolToNum(hps.value > rhs.value), Type: "Bool",
+	return &hpNumber{value: boolToNum(hps.value > rhs.value), Type: "BOOL",
 		BaseValue: BaseValue{context: hps.context,
 			StartPos: hps.StartPos,
 			EndPos:   rhs.EndPos,
@@ -310,7 +310,7 @@ func (hps *hpNumber) gte(other Val) (Val, error) {
 	if !ok {
 		return nil, hps.IllegalOperation(other)
 	}
-	return &hpNumber{value: boolToNum(hps.value >= rhs.value), Type: "Bool",
+	return &hpNumber{value: boolToNum(hps.value >= rhs.value), Type: "BOOL",
 		BaseValue: BaseValue{context: hps.context,
 			StartPos: hps.StartPos,
 			EndPos:   rhs.EndPos,
@@ -321,7 +321,7 @@ func (hps *hpNumber) and(other Val) (Val, error) {
 	if !ok {
 		return nil, hps.IllegalOperation(other)
 	}
-	return &hpNumber{value: boolToNum(numToBool(hps.value) && numToBool(rhs.value)), Type: "Bool",
+	return &hpNumber{value: boolToNum(numToBool(hps.value) && numToBool(rhs.value)), Type: "BOOL",
 		BaseValue: BaseValue{context: hps.context,
 			StartPos: hps.StartPos,
 			EndPos:   rhs.EndPos,
@@ -332,7 +332,7 @@ func (hps *hpNumber) or(other Val) (Val, error) {
 	if !ok {
 		return nil, hps.IllegalOperation(other)
 	}
-	return &hpNumber{value: boolToNum(numToBool(hps.value) || numToBool(rhs.value)), Type: "Bool",
+	return &hpNumber{value: boolToNum(numToBool(hps.value) || numToBool(rhs.value)), Type: "BOOL",
 		BaseValue: BaseValue{context: hps.context,
 			StartPos: hps.StartPos,
 			EndPos:   rhs.EndPos,
@@ -345,6 +345,8 @@ func (hps *hpNumber) string() string {
 		resStr = fmt.Sprintf("Int:%d", int(hps.value))
 	case "BOOL":
 		resStr = fmt.Sprintf("BOOL:%t", numToBool(hps.value))
+	case "NULL":
+		resStr = "<nil>"
 	default:
 		resStr = fmt.Sprintf("%s:%d", hps.Type, int(hps.value))
 
