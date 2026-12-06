@@ -157,7 +157,12 @@ func (hps *hpNumber) add(other Val) (Val, error) {
 	if !ok {
 		return nil, hps.IllegalOperation(other)
 	}
-	return &hpNumber{value: rhs.value + hps.value,
+	numType := "FLOAT"
+	if hps.Type == rhs.Type {
+		numType = hps.Type
+	}
+
+	return &hpNumber{value: rhs.value + hps.value, Type: numType,
 		BaseValue: BaseValue{context: hps.context,
 			StartPos: hps.StartPos,
 			EndPos:   rhs.EndPos,
@@ -168,7 +173,12 @@ func (hps *hpNumber) sub(other Val) (Val, error) {
 	if !ok {
 		return nil, hps.IllegalOperation(other)
 	}
-	return &hpNumber{value: hps.value - rhs.value,
+	numType := "FLOAT"
+	if hps.Type == rhs.Type {
+		numType = hps.Type
+	}
+
+	return &hpNumber{value: hps.value - rhs.value, Type: numType,
 		BaseValue: BaseValue{context: hps.context,
 			StartPos: hps.StartPos,
 			EndPos:   rhs.EndPos,
@@ -179,8 +189,9 @@ func (hps *hpNumber) div(other Val) (Val, error) {
 	if !ok {
 		return nil, hps.IllegalOperation(other)
 	}
-	return &hpNumber{value: hps.value / rhs.value,
-		Type: "FLOAT",
+	numType := "FLOAT"
+
+	return &hpNumber{value: hps.value / rhs.value, Type: numType,
 		BaseValue: BaseValue{context: hps.context,
 			StartPos: hps.StartPos,
 			EndPos:   rhs.EndPos,
@@ -191,7 +202,12 @@ func (hps *hpNumber) mul(other Val) (Val, error) {
 	if !ok {
 		return nil, hps.IllegalOperation(other)
 	}
-	return &hpNumber{value: rhs.value * hps.value,
+	numType := "FLOAT"
+	if hps.Type == rhs.Type {
+		numType = hps.Type
+	}
+
+	return &hpNumber{value: rhs.value * hps.value, Type: numType,
 		BaseValue: BaseValue{context: hps.context,
 			StartPos: hps.StartPos,
 			EndPos:   rhs.EndPos,
@@ -215,8 +231,12 @@ func (hps *hpNumber) pow(other Val) (Val, error) {
 	if !ok {
 		return nil, hps.IllegalOperation(other)
 	}
+	numType := "FLOAT"
+	if hps.Type == rhs.Type {
+		numType = hps.Type
+	}
 
-	return &hpNumber{value: math.Pow(hps.value, rhs.value),
+	return &hpNumber{value: math.Pow(hps.value, rhs.value), Type: numType,
 		BaseValue: BaseValue{context: hps.context,
 			StartPos: hps.StartPos,
 			EndPos:   rhs.EndPos,
@@ -228,6 +248,7 @@ func (hps *hpNumber) ee(other Val) (Val, error) {
 	if !ok {
 		return nil, hps.IllegalOperation(other)
 	}
+
 	return &hpNumber{value: boolToNum(hps.value == rhs.value),
 		BaseValue: BaseValue{context: hps.context,
 			StartPos: hps.StartPos,
