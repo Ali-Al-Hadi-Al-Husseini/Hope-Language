@@ -366,9 +366,7 @@ func (hps *hpNumber) string() string {
 	var resStr string
 	switch hps.Type {
 	case "":
-		resStr = fmt.Sprintf("Int:%d", int(hps.value))
-	case "BOOL":
-		resStr = fmt.Sprintf("BOOL:%t", numToBool(hps.value))
+		resStr = fmt.Sprintf("INTEGER:%d", int(hps.value))
 	case "NULL":
 		resStr = "<nil>"
 	default:
@@ -382,7 +380,7 @@ func (hps *hpNumber) Copy() Val {
 	if hps == nil {
 		return nil
 	}
-	return &hpNumber{value: hps.value, BaseValue: hps.BaseValue}
+	return &hpNumber{value: hps.value, Type: hps.Type, BaseValue: hps.BaseValue}
 }
 
 func numToBool(num float64) bool {
