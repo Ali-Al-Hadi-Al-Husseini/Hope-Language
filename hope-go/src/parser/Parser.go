@@ -814,8 +814,8 @@ func (par *Parser) ForExpression() ParserResult {
 			Details:  fmt.Sprintf("Expected Identifier after For loop declartion found %s '%s'", par.currToken.Type, par.currToken.Value),
 		})
 	}
-
-	PointerName := par.currToken
+	pointerTok := par.currToken
+	PointerName := StringNode{BaseNode: BaseNode{Token: &pointerTok, StartPos: &pointerTok.Pos, EndPos: &pointerTok.EndPos}}
 	par.RegisterAdvancement(res)
 
 	if par.currToken.Type != lexer.TOKEN_EQ {
