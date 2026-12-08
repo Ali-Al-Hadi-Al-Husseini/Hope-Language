@@ -26,6 +26,7 @@ type Val interface {
 	or(other Val) (Val, error)
 	mod(other Val) (Val, error)
 	not() (Val, error)
+	Copy() Val
 	isTrue() (bool, error)
 	string() string
 }
@@ -106,6 +107,9 @@ func (val *BaseValue) IllegalOperation(other Val) *LangErr.LangError {
 		// EndPos:   other.EndPos,
 	}
 }
+func (val *BaseValue) Copy() Val {
+	return val
+}
 
 // hope string
 type hpString struct {
@@ -143,6 +147,12 @@ func (hps *hpString) length() hpNumber {
 }
 func (hps *hpString) string() string {
 	return "string:" + hps.value
+}
+func (hps *hpString) Copy() Val {
+	if hps == nil {
+		return nil
+	}
+	return &hpString{value: hps.value, BaseValue: hps.BaseValue}
 }
 
 // hope Number
@@ -368,6 +378,13 @@ func (hps *hpNumber) string() string {
 
 	return resStr
 }
+func (hps *hpNumber) Copy() Val {
+	if hps == nil {
+		return nil
+	}
+	return &hpNumber{value: hps.value, BaseValue: hps.BaseValue}
+}
+
 func numToBool(num float64) bool {
 	if num <= 0 {
 		return false
@@ -403,7 +420,7 @@ func (hps *hpList) string() string {
 			resStr[i] = elem.string()
 		}
 	}
-	return fmt.Sprintf("%v", resStr)
+	return fmt.Sprintf("list:%v", resStr)
 }
 
 // adding two arrs [1,2] + [7,9] = [1,2,7,9]
