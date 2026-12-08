@@ -124,9 +124,8 @@ func (inter *Interpreter) visitVarAccessNode(node parser.VarAccessNode, context 
 			Details:  fmt.Sprintf("%s is not defined", varName),
 		})
 	}
-	// todo i need to change the contecxt of the value
-	// possible solution is to create a set context in val interface
-	return res.success(Value)
+
+	return res.success(Value.Copy())
 }
 func (inter *Interpreter) visitVarAssignNode(node parser.VarAssignNode, context Context) RuntimeResult {
 	res := RuntimeResult{}
@@ -242,10 +241,11 @@ func (inter *Interpreter) visitForNode(node parser.ForNode, context Context) Run
 	varName, _ := varNameVal.(*hpString) // skipping check because it is checked in parser
 
 	context.Table.Set(varName.value, start)
-	idx := start
-	var Values []Val
+	idxVal := start
+	var Values = make([]Val, int(((end.value)-start.value)/skip.value))
+	idx := 0
 
-	for forConditon(idx.value, skip.value, end.value) {
+	for forConditon(idxVal.value, skip.value, end.value) {
 		currVal := res.Register(inter.Visit(node.BodyNode, context))
 		if res.ShouldReturn() && res.ShouldBreak == false && res.ShouldContinue == false {
 			return res
@@ -256,16 +256,17 @@ func (inter *Interpreter) visitForNode(node parser.ForNode, context Context) Run
 		if res.ShouldContinue {
 			continue
 		}
-		Values = append(Values, currVal)
+		Values[idx] = currVal
+		idx += 1
 
-		idx.value += skip.value
-		context.Table.Set(varName.value, idx)
+		idxVal.value += skip.value
+		context.Table.Set(varName.value, idxVal)
 	}
 
 	return res.success(&hpList{elements: Values})
 }
 func forConditon(curr float64, skip float64, end float64) bool {
-	return (skip > 0 && curr <= end) || (skip < 0 && curr >= end)
+	return (skip > 0 && curr < end) || (skip < 0 && curr > end)
 }
 func performBinOp(token lexer.Token, left Val, right Val) (Val, error) {
 	var val Val
