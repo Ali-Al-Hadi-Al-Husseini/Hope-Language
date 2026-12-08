@@ -20,32 +20,37 @@ func runner(Case testCase, t *testing.T) {
 	lexer := lexer.CreateLexer("test.hope", Case.code)
 	tokens, err := lexer.Tokenize()
 	if err != nil {
-		t.Error("Lexer produced err")
+		errCheck(err, Case, t, "Lexer")
 		return
 	}
 	par := parser.CreateParser(tokens)
 	ast := par.Parse()
 	if ast.Err != nil {
-		t.Error("Parser produced err")
+		errCheck(ast.Err, Case, t, "Parser")
 		return
 	}
 	inter := createInterPreter()
 	context := Context{Display: "<module>", Table: &SymbolTable{Symbols: inter.GlobalSymbolTable.Symbols}}
 	interRes := inter.Visit(ast.Node, context)
 
-	if interRes.Err != nil {
-		var targetErr *LangErr.LangError
-		if errors.As(interRes.Err, &targetErr) {
-			if !reflect.DeepEqual(targetErr, Case.error) {
-				t.Errorf("Interprter(%q) = %v; want %v\n", Case.code, targetErr.Details, Case.error.Details)
-			}
-		}
-		return
-	}
+	errCheck(interRes.Err, Case, t, "Interprter")
 	res := interRes.ResString()
 
 	if !reflect.DeepEqual(res, Case.expected) {
 		t.Errorf("Interprter(%q) = %v; want %v\n", Case.code, res, Case.expected)
 	}
 
+}
+
+func errCheck(Err error, Case testCase, t *testing.T, engine string) {
+	if Err != nil {
+		var targetErr *LangErr.LangError
+		if errors.As(Err, &targetErr) {
+			if targetErr.Name != Case.error.Name || targetErr.Details != Case.error.Details {
+				t.Errorf("%s(%q) = %v; want %v\n", engine, Case.code, targetErr.Name, Case.error.Name)
+				t.Errorf("%s(%q) = %v; want %v\n", engine, Case.code, targetErr.Details, Case.error.Details)
+			}
+		}
+		return
+	}
 }
