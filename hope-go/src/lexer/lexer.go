@@ -175,7 +175,7 @@ func (lex *lexer) makeStr() (Token, error) {
 		}
 		return Token{}, &LangErr.LangError{
 			Name:     "IllegalChar",
-			Details:  fmt.Sprintf("expected legal char found: %s", currChar),
+			Details:  fmt.Sprintf("expected %s char found: %s", string(currQuotes), currChar),
 			StartPos: lex.pos,
 		}
 	}
