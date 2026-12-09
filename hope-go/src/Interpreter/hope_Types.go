@@ -154,6 +154,9 @@ func (hps *hpString) Copy() Val {
 	}
 	return &hpString{value: hps.value, BaseValue: hps.BaseValue}
 }
+func (hps *hpString) isTrue() (bool, error) {
+	return hps.value != "", nil
+}
 
 // hope Number
 type hpNumber struct {
@@ -383,6 +386,10 @@ func (hps *hpNumber) Copy() Val {
 	return &hpNumber{value: hps.value, Type: hps.Type, BaseValue: hps.BaseValue}
 }
 
+func (hps *hpNumber) isTrue() (bool, error) {
+	return hps.value > 0, nil
+}
+
 func numToBool(num float64) bool {
 	if num <= 0 {
 		return false
@@ -445,4 +452,7 @@ func (hps *hpList) mul(other Val) (Val, error) {
 	}
 
 	return &hpList{elements: newarr, BaseValue: hps.BaseValue}, nil
+}
+func (hps *hpList) isTrue() (bool, error) {
+	return len(hps.elements) != 0, nil
 }
