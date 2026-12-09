@@ -569,7 +569,7 @@ func (par *Parser) IfElifMaker(keyword string) ParserResult {
 		cntrl.Cases = append(cntrl.Cases, &Case{
 			Conditon:         condition,
 			Stmts:            statments,
-			ShouldReturnNull: true,
+			ShouldReturnNull: false,
 			BaseNode: BaseNode{
 				Name:  condToken.Type,
 				Token: &condToken,
