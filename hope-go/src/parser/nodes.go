@@ -137,17 +137,17 @@ type ControlFlow struct {
 	BaseNode
 }
 type Case struct {
-	conditon         Node
-	stmts            Node
+	Conditon         Node
+	Stmts            Node
 	ShouldReturnNull bool
 	BaseNode
 }
 
 func (node *Case) String() string {
-	if node.conditon != nil {
-		return fmt.Sprintf("(%v, %v, %v)", node.conditon, node.stmts, node.ShouldReturnNull)
+	if node.Conditon != nil {
+		return fmt.Sprintf("(%v, %v, %v)", node.Conditon, node.Stmts, node.ShouldReturnNull)
 	}
-	return fmt.Sprintf("(%v, %v)", node.stmts, node.ShouldReturnNull)
+	return fmt.Sprintf("(%v, %v)", node.Stmts, node.ShouldReturnNull)
 }
 
 type WhileNode struct {

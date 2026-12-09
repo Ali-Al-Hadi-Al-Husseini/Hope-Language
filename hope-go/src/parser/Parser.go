@@ -567,8 +567,8 @@ func (par *Parser) IfElifMaker(keyword string) ParserResult {
 			return res
 		}
 		cntrl.Cases = append(cntrl.Cases, &Case{
-			conditon:         condition,
-			stmts:            statments,
+			Conditon:         condition,
+			Stmts:            statments,
 			ShouldReturnNull: true,
 			BaseNode: BaseNode{
 				Name:  condToken.Type,
@@ -594,8 +594,8 @@ func (par *Parser) IfElifMaker(keyword string) ParserResult {
 			return res
 		}
 		cntrl.Cases = append(cntrl.Cases, &Case{
-			conditon:         condition,
-			stmts:            expr,
+			Conditon:         condition,
+			Stmts:            expr,
 			ShouldReturnNull: false,
 		})
 
@@ -640,7 +640,7 @@ func (par *Parser) ElseExpression() ParserResult {
 			par.RegisterAdvancement(res)
 			stmts := res.Register(par.GetStatments())
 			cntrl.ElseCase = &Case{ShouldReturnNull: true,
-				stmts: stmts}
+				Stmts: stmts}
 			if par.currToken.Type == lexer.TOKEN_END {
 				par.RegisterAdvancement(res)
 			} else {
@@ -654,7 +654,7 @@ func (par *Parser) ElseExpression() ParserResult {
 		} else {
 			stmt := res.Register(par.statement())
 			cntrl.ElseCase = &Case{
-				stmts:            stmt,
+				Stmts:            stmt,
 				ShouldReturnNull: false,
 			}
 			if res.Err != nil {
