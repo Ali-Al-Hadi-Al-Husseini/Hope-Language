@@ -7,8 +7,8 @@ import (
 
 var ControlFlowCases = []testCase{
 	{`if true >> let x = "i"`, []string{"string:i"}, nil},
-	{`if false >> "Hola Amigo!"`, []string{"string:Hola Amigo!"}, nil},
-	{`if true >> 6 * 7`, []string{"string:36"}, nil},
+	{`if false >> "Hola Amigo!"`, []string{"<nil>"}, nil},
+	{`if true >> 6 * 7`, []string{"INTEGER:42"}, nil},
 	{` let a = 2 
                 if a < 2 >> 
                     a  + 1
@@ -17,7 +17,8 @@ var ControlFlowCases = []testCase{
                 else >>
                     a * 7 
                 <<
-                `, []string{"INTEGER:3", "INTEGER:1", "INTEGER:15"}, nil},
+				a * 7 + 1
+                `, []string{"INTEGER:2", "INTEGER:1", "INTEGER:15"}, nil},
 }
 
 func TestControlFlow(t *testing.T) {
