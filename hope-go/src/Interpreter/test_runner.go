@@ -30,8 +30,7 @@ func runner(Case testCase, t *testing.T) {
 		return
 	}
 	inter := CreateInterPreter()
-	context := Context{Display: "<module>", Table: &SymbolTable{Symbols: inter.GlobalSymbolTable.Symbols}}
-	interRes := inter.Visit(ast.Node, context)
+	interRes := inter.Visit(ast.Node, inter.GlobalContext)
 
 	errCheck(interRes.Err, Case, t, "Interprter")
 	res := interRes.ResString()

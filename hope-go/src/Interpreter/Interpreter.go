@@ -20,12 +20,13 @@ var GlobalConsts = map[string]Val{
 
 func CreateInterPreter() Interpreter {
 	Table := maps.Clone(GlobalConsts)
-	return Interpreter{GlobalSymbolTable: SymbolTable{Symbols: Table}}
+	context := Context{Display: "<module>", Table: &SymbolTable{Symbols: Table}}
+	return Interpreter{GlobalContext: context}
 
 }
 
 type Interpreter struct {
-	GlobalSymbolTable SymbolTable
+	GlobalContext Context
 }
 
 func (inter *Interpreter) Visit(node parser.Node, context Context) RuntimeResult {
