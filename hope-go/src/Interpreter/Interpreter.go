@@ -39,12 +39,16 @@ func (inter *Interpreter) Visit(node parser.Node, context Context) RuntimeResult
 		res = inter.visitForNode(*n, context)
 	case *parser.ListNode:
 		res = inter.visitListNode(*n, context)
+	case *parser.BreakNode:
+		res = inter.visitBreakNode()
 	case *parser.WhileNode:
 		res = inter.visitWhileNode(*n, context)
 	case *parser.StringNode:
 		res = inter.visitStringNode(*n, context)
 	case *parser.NumberNode:
 		res = inter.visitNumberNode(*n, context)
+	case *parser.ContinueNode:
+		res = inter.visitContinueNode()
 	case *parser.VarAccessNode:
 		res = inter.visitVarAccessNode(*n, context)
 	case *parser.VarAssignNode:
@@ -258,14 +262,14 @@ func (inter *Interpreter) visitForNode(node parser.ForNode, context Context) Run
 		if res.ShouldBreak {
 			break
 		}
+		idxVal.value += skip.value
+
 		if res.ShouldContinue {
 			continue
 		}
 		Values[idx] = currVal
 		idx += 1
 
-		idxVal.value += skip.value
-		context.Table.Set(varName.value, idxVal)
 	}
 
 	return res.success(&hpList{elements: Values})
@@ -354,6 +358,17 @@ func (inter *Interpreter) VisitIfNode(node parser.IfNode, context Context) Runti
 	}
 
 	return res.success(&hpNumber{Type: "NULL", value: 0})
+}
+
+func (inter *Interpreter) visitBreakNode() RuntimeResult {
+	res := RuntimeResult{}
+	res.ShouldBreak = true
+	return res
+}
+func (inter *Interpreter) visitContinueNode() RuntimeResult {
+	res := RuntimeResult{}
+	res.ShouldContinue = true
+	return res
 }
 func performBinOp(token lexer.Token, left Val, right Val) (Val, error) {
 	var val Val
