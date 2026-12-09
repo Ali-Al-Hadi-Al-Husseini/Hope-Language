@@ -149,6 +149,7 @@ func (inter *Interpreter) visitVarAssignNode(node parser.VarAssignNode, context 
 	if err != nil {
 		return res.failure(err)
 	}
+	context.Table.Set(varName, val)
 	return res.success(val)
 
 }
