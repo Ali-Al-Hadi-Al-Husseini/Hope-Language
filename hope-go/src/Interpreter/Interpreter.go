@@ -32,10 +32,13 @@ func (inter *Interpreter) Visit(node parser.Node, context Context) RuntimeResult
 	var res RuntimeResult
 
 	switch n := node.(type) {
+
 	case *parser.ForNode:
 		res = inter.visitForNode(*n, context)
 	case *parser.ListNode:
 		res = inter.visitListNode(*n, context)
+	case *parser.WhileNode:
+		res = inter.visitWhileNode(*n, context)
 	case *parser.StringNode:
 		res = inter.visitStringNode(*n, context)
 	case *parser.NumberNode:
@@ -46,7 +49,6 @@ func (inter *Interpreter) Visit(node parser.Node, context Context) RuntimeResult
 		res = inter.visitVarAssignNode(*n, context)
 	case *parser.ListAcssesNode:
 		res = inter.visitListAcssesNode(*n, context)
-
 	case *parser.BinOpertaionNode:
 		res = inter.visitBinOpertaionNode(*n, context)
 	case *parser.UnaryOperationNode:
@@ -267,6 +269,37 @@ func (inter *Interpreter) visitForNode(node parser.ForNode, context Context) Run
 }
 func forConditon(curr float64, skip float64, end float64) bool {
 	return (skip > 0 && curr < end) || (skip < 0 && curr > end)
+}
+
+func (inter *Interpreter) visitWhileNode(node parser.WhileNode, context Context) RuntimeResult {
+	res := RuntimeResult{}
+
+	var values []Val
+	for {
+		condVal, ok := res.Register(inter.Visit(node.ConditionNode, context)).(*hpNumber)
+		if !ok || res.ShouldReturn() {
+			return res.failure(&LangErr.LangError{Name: "RunTimeError", Details: "Expected Bool conditon Found "})
+		}
+		if condVal.value != 1 {
+			break
+		}
+
+		currValue := res.Register(inter.Visit(node.BodyNode, context))
+		if res.ShouldContinue {
+			continue
+		}
+		if res.ShouldBreak {
+			break
+		}
+		if res.ShouldReturn() {
+			return res
+		}
+		values = append(values, currValue)
+	}
+	if node.ShouldReturnNull {
+		return res.success(&hpNumber{Type: "NULL"})
+	}
+	return res.success(&hpList{elements: values, BaseValue: BaseValue{context: &context, StartPos: node.StartPos, EndPos: node.EndPos}})
 }
 func performBinOp(token lexer.Token, left Val, right Val) (Val, error) {
 	var val Val
