@@ -32,7 +32,8 @@ func (inter *Interpreter) Visit(node parser.Node, context Context) RuntimeResult
 	var res RuntimeResult
 
 	switch n := node.(type) {
-
+	case *parser.IfNode:
+		res = inter.VisitIfNode(*n, context)
 	case *parser.ForNode:
 		res = inter.visitForNode(*n, context)
 	case *parser.ListNode:
@@ -301,6 +302,57 @@ func (inter *Interpreter) visitWhileNode(node parser.WhileNode, context Context)
 		return res.success(&hpNumber{Type: "NULL"})
 	}
 	return res.success(&hpList{elements: values, BaseValue: BaseValue{context: &context, StartPos: node.StartPos, EndPos: node.EndPos}})
+}
+
+func (inter *Interpreter) VisitIfNode(node parser.IfNode, context Context) RuntimeResult {
+	res := RuntimeResult{}
+
+	for _, ifCase := range node.Cases {
+		caseNode, ok := ifCase.(*parser.Case)
+		if !ok {
+			// most likely doen't it since if  if is not followed by a case pareser produces an error
+			return res.failure(&LangErr.LangError{Name: "RunTimeError", Details: "expected case after control-flow"})
+		}
+
+		cond := res.Register(inter.Visit(caseNode.Conditon, context))
+		if res.ShouldReturn() {
+			return res
+		}
+		condRes, err := cond.isTrue()
+		if err != nil {
+			return res.failure(err)
+		}
+		if condRes {
+			stmtsRes := res.Register(inter.Visit(caseNode.Stmts, context))
+			if res.ShouldReturn() {
+				return res
+			}
+			if caseNode.ShouldReturnNull {
+				return res.success(&hpNumber{Type: "NULL", value: 0})
+			}
+			return res.success(stmtsRes)
+
+		}
+	}
+
+	if node.ElseCases != nil {
+		caseNode, ok := node.ElseCases.(*parser.Case)
+		if !ok {
+			// most likely doen't it since if  if is not followed by a case pareser produces an error
+			return res.failure(&LangErr.LangError{Name: "RunTimeError", Details: "expected case after control-flow"})
+		}
+		elseVal := res.Register(inter.Visit(caseNode.Stmts, context))
+
+		if res.ShouldReturn() {
+			return res
+		}
+		if caseNode.ShouldReturnNull {
+			return res.success(&hpNumber{Type: "NULL", value: 0})
+		}
+		return res.success(elseVal)
+	}
+
+	return res.success(&hpNumber{Type: "NULL", value: 0})
 }
 func performBinOp(token lexer.Token, left Val, right Val) (Val, error) {
 	var val Val
