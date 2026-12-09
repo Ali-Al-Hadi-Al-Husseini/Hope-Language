@@ -18,7 +18,7 @@ var GlobalConsts = map[string]Val{
 	"null":  &hpNumber{value: 0, Type: "NULL"},
 }
 
-func createInterPreter() Interpreter {
+func CreateInterPreter() Interpreter {
 	Table := maps.Clone(GlobalConsts)
 	return Interpreter{GlobalSymbolTable: SymbolTable{Symbols: Table}}
 
