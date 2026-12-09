@@ -105,7 +105,7 @@ var tests = []testcase{
 	{"let x = 17; print(x*2 + 7 / 3 - 8) ", []string{"KEYWORD:let", "IDENTIFIER:x", "EQ", "INTEGER:17", "NEWLINE", "IDENTIFIER:print", "LPAREN", "IDENTIFIER:x", "MUL", "INTEGER:2", "PLUS", "INTEGER:7", "DIV", "INTEGER:3", "MINUS", "INTEGER:8", "RPAREN", "EOF"}},
 
 	// test case that produces erros
-	{"'hola", []string{"expected legal char found: EOF"}},
+	{"'hola", []string{"expected ' char found: EOF"}},
 	{"123.12.1", []string{"Found more than one dot in Float"}},
 	{"@", []string{"expected legal char found: @"}},
 	{"$", []string{"expected legal char found: $"}},
