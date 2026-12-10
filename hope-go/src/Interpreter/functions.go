@@ -65,6 +65,17 @@ func (fun *Function) checkAndPopulateArgs(args []Val) RuntimeResult {
 	return res.success(&hpNumber{Type: "NULL", value: 0})
 
 }
+func (fun *Function) Copy() Function {
+	copied := Function{
+		Name:               fun.Name,
+		BodyNode:           fun.BodyNode,
+		argNames:           fun.argNames,
+		should_return_null: fun.should_return_null,
+	}
+	copied.generateContext(*fun.context.Table.Parent)
+	return copied
+
+}
 
 type builtInFunc struct {
 }
