@@ -271,6 +271,9 @@ func (inter *Interpreter) visitForNode(node parser.ForNode, context Context) Run
 		idx += 1
 
 	}
+	if node.ShouldReturnNull {
+		return res.success(&hpNumber{Type: "NULL", value: 0})
+	}
 
 	return res.success(&hpList{elements: Values})
 }
