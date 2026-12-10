@@ -48,6 +48,23 @@ func (fun *Function) checkArgs(args []Val) RuntimeResult {
 
 	return res.success(&hpNumber{Type: "NULL", value: 0})
 }
+func (fun *Function) populateArgs(args []Val) {
+	for i, arg := range args {
+		fun.context.Table.Set(fun.argNames[i], arg)
+	}
+}
+
+func (fun *Function) checkAndPopulateArgs(args []Val) RuntimeResult {
+	res := RuntimeResult{}
+
+	res.Register(fun.checkArgs(args))
+	if res.ShouldReturn() {
+		return res
+	}
+	fun.populateArgs(args)
+	return res.success(&hpNumber{Type: "NULL", value: 0})
+
+}
 
 type builtInFunc struct {
 }
