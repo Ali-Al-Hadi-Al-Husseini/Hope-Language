@@ -185,7 +185,7 @@ func (node *CallNode) String() string {
 }
 
 type ReturnNode struct {
-	node Node
+	Node Node
 	BaseNode
 }
 

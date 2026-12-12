@@ -123,7 +123,7 @@ func (par *Parser) statement() ParserResult {
 			par.reverse(res.reverseCount)
 		}
 		return *res.Succses(&ReturnNode{
-			node:     expr,
+			Node:     expr,
 			BaseNode: BaseNode{StartPos: &startPos, EndPos: &par.currToken.EndPos},
 		})
 	}
