@@ -65,7 +65,7 @@ func (fun *Function) checkAndPopulateArgs(args []Val) RuntimeResult {
 	return res.success(&hpNumber{Type: "NULL", value: 0})
 
 }
-func (fun *Function) Copy() Function {
+func (fun *Function) Copy() Val {
 	copied := Function{
 		Name:               fun.Name,
 		BodyNode:           fun.BodyNode,
@@ -73,7 +73,7 @@ func (fun *Function) Copy() Function {
 		should_return_null: fun.should_return_null,
 	}
 	copied.generateContext(*fun.context.Table.Parent)
-	return copied
+	return &copied
 
 }
 
