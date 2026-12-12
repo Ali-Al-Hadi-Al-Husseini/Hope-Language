@@ -49,6 +49,8 @@ func (inter *Interpreter) Visit(node parser.Node, context Context) RuntimeResult
 		res = inter.visitStringNode(*n, context)
 	case *parser.NumberNode:
 		res = inter.visitNumberNode(*n, context)
+	case *parser.FuncDefNode:
+		res = inter.visitFuncDefNode(*n, context)
 	case *parser.ContinueNode:
 		res = inter.visitContinueNode()
 	case *parser.VarAccessNode:
