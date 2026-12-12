@@ -41,6 +41,8 @@ func (inter *Interpreter) Visit(node parser.Node, context Context) RuntimeResult
 		res = inter.visitListNode(*n, context)
 	case *parser.BreakNode:
 		res = inter.visitBreakNode()
+	case *parser.ReturnNode:
+		res = inter.visitReturnkNode(*n, context)
 	case *parser.WhileNode:
 		res = inter.visitWhileNode(*n, context)
 	case *parser.StringNode:
@@ -373,6 +375,48 @@ func (inter *Interpreter) visitContinueNode() RuntimeResult {
 	res.ShouldContinue = true
 	return res
 }
+func (inter *Interpreter) visitReturnkNode(node parser.ReturnNode, context Context) RuntimeResult {
+	res := RuntimeResult{}
+	var returnVal Val
+	if node.Node != nil {
+		returnVal = res.Register(inter.Visit(node.Node, context))
+		if res.ShouldReturn() {
+			return res
+		}
+	} else {
+		returnVal = &hpNumber{Type: "NULL", value: 0}
+	}
+
+	return res.success(returnVal)
+}
+
+func (inter *Interpreter) visitFuncDefNode(node parser.FuncDefNode, context Context) RuntimeResult {
+	res := RuntimeResult{}
+	argNames := make([]string, len(node.ArgNameTokens))
+
+	for i, tok := range node.ArgNameTokens {
+		argNames[i] = tok.Value
+	}
+	funcVal := Function{
+		Name:               node.VarNameToken.Value,
+		BodyNode:           node.BodyNode,
+		argNames:           argNames,
+		should_return_null: node.ShouldReturnNull,
+		Context: Context{
+			Display: node.VarNameToken.Value,
+			Table: &SymbolTable{
+				Parent:  context.Table,
+				Symbols: make(map[string]Val),
+			},
+		},
+	}
+	if node.VarNameToken.Value != "" {
+		context.Table.Set(node.VarNameToken.Value, &funcVal)
+	}
+
+	return res.success(&funcVal)
+}
+
 func performBinOp(token lexer.Token, left Val, right Val) (Val, error) {
 	var val Val
 	var err error
