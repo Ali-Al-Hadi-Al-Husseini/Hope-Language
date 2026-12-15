@@ -639,7 +639,7 @@ func (par *Parser) ElseExpression() ParserResult {
 		if par.currToken.Type == lexer.TOKEN_NEWLINE {
 			par.RegisterAdvancement(res)
 			stmts := res.Register(par.GetStatments())
-			cntrl.ElseCase = &Case{ShouldReturnNull: true,
+			cntrl.ElseCase = &Case{ShouldReturnNull: false,
 				Stmts: stmts}
 			if par.currToken.Type == lexer.TOKEN_END {
 				par.RegisterAdvancement(res)
