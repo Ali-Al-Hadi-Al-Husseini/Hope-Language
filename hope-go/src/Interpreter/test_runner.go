@@ -32,7 +32,10 @@ func runner(Case testCase, t *testing.T) {
 	inter := CreateInterPreter()
 	interRes := inter.Visit(ast.Node, inter.GlobalContext)
 
-	errCheck(interRes.Err, Case, t, "Interprter")
+	if interRes.Err != nil {
+		errCheck(interRes.Err, Case, t, "Interprter")
+		return
+	}
 	res := interRes.ResString()
 
 	if !reflect.DeepEqual(res, Case.expected) {
@@ -42,14 +45,14 @@ func runner(Case testCase, t *testing.T) {
 }
 
 func errCheck(Err error, Case testCase, t *testing.T, engine string) {
-	if Err != nil {
-		var targetErr *LangErr.LangError
-		if errors.As(Err, &targetErr) {
-			if targetErr.Name != Case.error.Name || targetErr.Details != Case.error.Details {
-				t.Errorf("%s(%q) = %v; want %v\n", engine, Case.code, targetErr.Name, Case.error.Name)
-				t.Errorf("%s(%q) = %v; want %v\n", engine, Case.code, targetErr.Details, Case.error.Details)
-			}
+
+	var targetErr *LangErr.LangError
+	if errors.As(Err, &targetErr) {
+		if targetErr.Name != Case.error.Name || targetErr.Details != Case.error.Details {
+			t.Errorf("%s(%q) = %v; want %v\n", engine, Case.code, targetErr.Name, Case.error.Name)
+			t.Errorf("%s(%q) = %v; want %v\n", engine, Case.code, targetErr.Details, Case.error.Details)
 		}
 		return
 	}
+	t.Errorf("Expected Lang Error Found %v", Err)
 }
