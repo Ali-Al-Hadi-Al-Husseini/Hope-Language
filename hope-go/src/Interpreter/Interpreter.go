@@ -401,7 +401,7 @@ func (inter *Interpreter) visitFuncDefNode(node parser.FuncDefNode, context Cont
 	for i, tok := range node.ArgNameTokens {
 		argNames[i] = tok.Value
 	}
-	funcVal := Function{
+	funcVal := hpFunction{
 		Name:               node.VarNameToken.Value,
 		BodyNode:           node.BodyNode,
 		argNames:           argNames,
@@ -420,7 +420,7 @@ func (inter *Interpreter) visitCallNode(node parser.CallNode, context Context) R
 	if res.ShouldReturn() {
 		return res
 	}
-	funcVal, isFunc := callValue.(*Function)
+	funcVal, isFunc := callValue.(*hpFunction)
 	if !isFunc {
 		return res.failure(&LangErr.LangError{Name: "RunTimeError", Details: "Non Function objects are not Callable"})
 
