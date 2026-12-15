@@ -39,6 +39,8 @@ func (inter *Interpreter) Visit(node parser.Node, context Context) RuntimeResult
 		res = inter.visitForNode(*n, context)
 	case *parser.ListNode:
 		res = inter.visitListNode(*n, context)
+	case *parser.CallNode:
+		res = inter.visitCallNode(*n, context)
 	case *parser.BreakNode:
 		res = inter.visitBreakNode()
 	case *parser.ReturnNode:
@@ -404,19 +406,18 @@ func (inter *Interpreter) visitFuncDefNode(node parser.FuncDefNode, context Cont
 		BodyNode:           node.BodyNode,
 		argNames:           argNames,
 		should_return_null: node.ShouldReturnNull,
-		Context: Context{
-			Display: node.VarNameToken.Value,
-			Table: &SymbolTable{
-				Parent:  context.Table,
-				Symbols: make(map[string]Val),
-			},
-		},
 	}
 	if node.VarNameToken.Value != "" {
 		context.Table.Set(node.VarNameToken.Value, &funcVal)
 	}
 
 	return res.success(&funcVal)
+}
+
+func (inter *Interpreter) visitCallNode(node parser.CallNode, context Context) RuntimeResult {
+	res := RuntimeResult{}
+
+	return res
 }
 
 func performBinOp(token lexer.Token, left Val, right Val) (Val, error) {

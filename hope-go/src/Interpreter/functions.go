@@ -12,20 +12,20 @@ type Function struct {
 	BodyNode           parser.Node
 	argNames           []string
 	should_return_null bool
-	Context            Context
+	// Context            Context
 	BaseValue
 }
 
-func (fun *Function) generateContext(parent SymbolTable) {
-	fun.Context = Context{
-		Display: fmt.Sprintf("<%s>", fun.Name),
-		Table: &SymbolTable{
-			Symbols: make(map[string]Val),
-			Parent:  &parent,
-		},
-	}
+// func (fun *Function) generateContext(parent SymbolTable) {
+// 	fun.Context = Context{
+// 		Display: fmt.Sprintf("<%s>", fun.Name),
+// 		Table: &SymbolTable{
+// 			Symbols: make(map[string]Val),
+// 			Parent:  &parent,
+// 		},
+// 	}
 
-}
+// }
 func (fun *Function) checkArgs(args []Val) RuntimeResult {
 	res := RuntimeResult{}
 
@@ -48,20 +48,20 @@ func (fun *Function) checkArgs(args []Val) RuntimeResult {
 
 	return res.success(&hpNumber{Type: "NULL", value: 0})
 }
-func (fun *Function) populateArgs(args []Val) {
+func (fun *Function) populateArgs(args []Val, context Context) {
 	for i, arg := range args {
-		fun.context.Table.Set(fun.argNames[i], arg)
+		context.Table.Set(fun.argNames[i], arg)
 	}
 }
 
-func (fun *Function) checkAndPopulateArgs(args []Val) RuntimeResult {
+func (fun *Function) checkAndPopulateArgs(args []Val, context Context) RuntimeResult {
 	res := RuntimeResult{}
 
 	res.Register(fun.checkArgs(args))
 	if res.ShouldReturn() {
 		return res
 	}
-	fun.populateArgs(args)
+	fun.populateArgs(args, context)
 	return res.success(&hpNumber{Type: "NULL", value: 0})
 
 }
@@ -72,7 +72,7 @@ func (fun *Function) Copy() Val {
 		argNames:           fun.argNames,
 		should_return_null: fun.should_return_null,
 	}
-	copied.generateContext(*fun.context.Table.Parent)
+	// copied.generateContext(*fun.Context.Table.Parent)
 	return &copied
 
 }
