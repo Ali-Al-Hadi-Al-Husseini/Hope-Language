@@ -11,7 +11,7 @@ var loopCases = []testCase{
 	{`for i= 1 -> 5 >> i`, []string{"list:[INTEGER:1 INTEGER:2 INTEGER:3 INTEGER:4]"}, nil},
 	{`for i= 1 -> 5 >> let a = i `, []string{"list:[INTEGER:1 INTEGER:2 INTEGER:3 INTEGER:4]"}, nil},
 	{`for i= 1 -- 5 >> i `, nil, &LangErr.LangError{Name: "InvalidSyntaxErorr", Details: "Expected '->' found UNTIL ''"}},
-	{`let i= 0 ;while i < 5 >> i +=1 ;i == 4`, []string{"INTEGER:0", "list:[INTEGER:1 INTEGER:2 INTEGER:3 INTEGER:4 INTEGER:5]", "BOOL:0"}, nil},
+	{`let i= 0 ;while i < 5 >> i +=1 ;i == 4`, []string{"INTEGER:0", "list:[INTEGER:1 INTEGER:2 INTEGER:3 INTEGER:4 INTEGER:5]", "BOOL:false"}, nil},
 	{`let i = 0
 	            while i < 5 >> i +=  1
 	            i
@@ -35,7 +35,7 @@ var loopCases = []testCase{
 	                i = 1 + i
 	            <<
 	            i == 4
-	            `, []string{"INTEGER:0", "<nil>", "BOOL:0"}, nil},
+	            `, []string{"INTEGER:0", "<nil>", "BOOL:false"}, nil},
 }
 
 func TestLoops(t *testing.T) {
