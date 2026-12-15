@@ -416,8 +416,36 @@ func (inter *Interpreter) visitFuncDefNode(node parser.FuncDefNode, context Cont
 
 func (inter *Interpreter) visitCallNode(node parser.CallNode, context Context) RuntimeResult {
 	res := RuntimeResult{}
+	callValue := res.Register(inter.Visit(node.NodeToCall, context))
+	if res.ShouldReturn() {
+		return res
+	}
+	funcVal, isFunc := callValue.(*Function)
+	if !isFunc {
+		return res.failure(&LangErr.LangError{Name: "RunTimeError", Details: "Non Function objects are not Callable"})
 
-	return res
+	}
+	argVals := make([]Val, len(node.ArgNodes))
+	for i, valNode := range node.ArgNodes {
+		argVals[i] = res.Register(inter.Visit(valNode, context))
+	}
+	newContext := Context{
+		Display: "",
+		Table: &SymbolTable{
+			Parent:  context.Table,
+			Symbols: make(map[string]Val),
+		},
+	}
+	res.Register(funcVal.checkAndPopulateArgs(argVals, newContext))
+	if res.ShouldReturn() {
+		return res
+	}
+	retValue := res.Register(inter.Visit(funcVal.BodyNode, newContext))
+	if res.ShouldReturn() && res.funcReturnValue == nil {
+		return res
+	}
+
+	return res.success(retValue)
 }
 
 func performBinOp(token lexer.Token, left Val, right Val) (Val, error) {
