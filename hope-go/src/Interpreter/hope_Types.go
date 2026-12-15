@@ -372,6 +372,9 @@ func (hps *hpNumber) string() string {
 		resStr = fmt.Sprintf("INTEGER:%d", int(hps.value))
 	case "NULL":
 		resStr = "<nil>"
+
+	case "BOOL":
+		resStr = fmt.Sprintf("BOOL:%t", numToBool(hps.value))
 	default:
 		resStr = fmt.Sprintf("%s:%d", hps.Type, int(hps.value))
 
