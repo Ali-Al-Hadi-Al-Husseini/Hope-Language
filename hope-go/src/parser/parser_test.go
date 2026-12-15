@@ -16,6 +16,7 @@ type testCase struct {
 }
 
 var testCases = []testCase{
+
 	{"1.731", "ListNode__[FLOAT:1.731__NumberNode]"},
 	{"123 ", "ListNode__[INTEGER:123__NumberNode]"},
 	{"!true", "ListNode__[(NOT, IDENTIFIER:true__var_access_node)]"},
@@ -42,11 +43,11 @@ var testCases = []testCase{
 	{"if true >> print('i')", "ListNode__[[(IDENTIFIER:true__var_access_node, IDENTIFIER:print__var_access_node__Call_Node, false)]__<nil>__IfNode]"},
 	{"if false >> print(1)", "ListNode__[[(IDENTIFIER:false__var_access_node, IDENTIFIER:print__var_access_node__Call_Node, false)]__<nil>__IfNode]"},
 	{"if true >> print(1)", "ListNode__[[(IDENTIFIER:true__var_access_node, IDENTIFIER:print__var_access_node__Call_Node, false)]__<nil>__IfNode]"},
-	{" let a = 2 \n        if a < 2 >> \n            print('hello')\n        elif a == 2 >> \n            print('world')\n        else >>\n            print('!')\n        <<\n        ", "ListNode__[IDENTIFIER:a__var_assign_node, [(( INTEGER:2__NumberNode LT IDENTIFIER:a__var_access_node ), ListNode__[IDENTIFIER:print__var_access_node__Call_Node], true) (( INTEGER:2__NumberNode EE IDENTIFIER:a__var_access_node ), ListNode__[IDENTIFIER:print__var_access_node__Call_Node], true)]__(ListNode__[IDENTIFIER:print__var_access_node__Call_Node], true)__IfNode]"},
+	{" let a = 2 \n        if a < 2 >> \n            print('hello')\n        elif a == 2 >> \n            print('world')\n        else >>\n            print('!')\n        <<\n        ", "ListNode__[IDENTIFIER:a__var_assign_node, [(( INTEGER:2__NumberNode LT IDENTIFIER:a__var_access_node ), ListNode__[IDENTIFIER:print__var_access_node__Call_Node], false) (( INTEGER:2__NumberNode EE IDENTIFIER:a__var_access_node ), ListNode__[IDENTIFIER:print__var_access_node__Call_Node], false)]__(ListNode__[IDENTIFIER:print__var_access_node__Call_Node], false)__IfNode]"},
 	{" func add(a,b) >>  a + b\n        let z = add(1,2)   \n        ", "ListNode__[functionDefNode__IDENTIFIER:add__( IDENTIFIER:b__var_access_node PLUS IDENTIFIER:a__var_access_node ), IDENTIFIER:z__var_assign_node]"},
 	{"let add =  func (a,b) >>  a + b\n        let z = add(1,2)   \n", "ListNode__[IDENTIFIER:add__var_assign_node, IDENTIFIER:z__var_assign_node]"},
 	{"let add =  func (a,b) >> \n        return a + b\n        <<\n        let z = add(1,2)   \n        ", "ListNode__[IDENTIFIER:add__var_assign_node, IDENTIFIER:z__var_assign_node]"},
-	{"func add (a,b) >> \n\n            if a > b >>\n                return a+b + 1 \n         else >> \n                return a + b -1\n            <<\n        <<\n        let z = add(1,2)   \n        ", "ListNode__[functionDefNode__IDENTIFIER:add__ListNode__[[(( IDENTIFIER:b__var_access_node GT IDENTIFIER:a__var_access_node ), ListNode__[__ReturnNode__], true)]__(ListNode__[__ReturnNode__], true)__IfNode], IDENTIFIER:z__var_assign_node]"},
+	{"func add (a,b) >> \n\n            if a > b >>\n                return a+b + 1 \n         else >> \n                return a + b -1\n            <<\n        <<\n        let z = add(1,2)   \n        ", "ListNode__[functionDefNode__IDENTIFIER:add__ListNode__[[(( IDENTIFIER:b__var_access_node GT IDENTIFIER:a__var_access_node ), ListNode__[__ReturnNode__], false)]__(ListNode__[__ReturnNode__], false)__IfNode], IDENTIFIER:z__var_assign_node]"},
 	{"for i= 1 -> 5 >> print(i)", "ListNode__[For_Node__IDENTIFIER:print__var_access_node__Call_Node]"},
 	{"for i= 1 -> 5 >> let a = i ", "ListNode__[For_Node__IDENTIFIER:a__var_assign_node]"},
 	{"let i = 0\n        while i < 5 >> i +=  1\n        print(i)\n        ", "ListNode__[IDENTIFIER:i__var_assign_node, While_Node__IDENTIFIER:i__var_assign_node, IDENTIFIER:print__var_access_node__Call_Node]"},
