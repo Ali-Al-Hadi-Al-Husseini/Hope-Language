@@ -2,6 +2,7 @@ package interpreter
 
 import (
 	"fmt"
+	"strings"
 
 	"github.com/Ali-Al-Hadi-Al-Husseini/Hope-Language/hope-go/src/LangErr"
 	"github.com/Ali-Al-Hadi-Al-Husseini/Hope-Language/hope-go/src/parser"
@@ -75,6 +76,16 @@ func (fun *hpFunction) Copy() Val {
 	// copied.generateContext(*fun.Context.Table.Parent)
 	return &copied
 
+}
+func (fun *hpFunction) string() string {
+	var argNames strings.Builder
+	for i, arg := range fun.argNames {
+		argNames.WriteString(arg)
+		if i != len(fun.argNames)-1 {
+			argNames.WriteString(",")
+		}
+	}
+	return fmt.Sprintf("func:%s(%v)", fun.Name, argNames.String())
 }
 
 type builtInFunc struct {
