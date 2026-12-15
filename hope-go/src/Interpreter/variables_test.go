@@ -23,9 +23,9 @@ var varCases = []testCase{
 	{"let x = 1;  z + x", []string{}, &LangErr.LangError{Name: "RunTimeError", Details: "z is not defined"}},
 
 	// list tests
-	{"let x = [1,2,3,4];x[0]", []string{"[INTEGER:1 INTEGER:2 INTEGER:3 INTEGER:4]", "INTEGER:1"}, nil},
-	{"let y = ['2',3,'1'];y[0]", []string{"[string:2 INTEGER:3 string:1]", "string:2"}, nil},
-	{"let abc = [1+1,2+2,3 +3,4 +4]; abc[0];abc[1]", []string{"[INTEGER:2 INTEGER:4 INTEGER:6 INTEGER:8]", "INTEGER:2", "INTEGER:4"}, nil},
+	{"let x = [1,2,3,4];x[0]", []string{"list:[INTEGER:1 INTEGER:2 INTEGER:3 INTEGER:4]", "INTEGER:1"}, nil},
+	{"let y = ['2',3,'1'];y[0]", []string{"list:[string:2 INTEGER:3 string:1]", "string:2"}, nil},
+	{"let abc = [1+1,2+2,3 +3,4 +4]; abc[0];abc[1]", []string{"list:[INTEGER:2 INTEGER:4 INTEGER:6 INTEGER:8]", "INTEGER:2", "INTEGER:4"}, nil},
 	{"let x = 1; x[0]", []string{}, &LangErr.LangError{Name: "RuntimeError", Details: "x object is not subscriptable"}},
 }
 
