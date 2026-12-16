@@ -148,3 +148,35 @@ func TestLexer(t *testing.T) {
 		})
 	}
 }
+
+func FuzzLexer(f *testing.F) {
+	for _, tc := range tests {
+		f.Add(tc.expresion)
+	}
+	for _, seed := range fuzzEdgeSeeds {
+		f.Add(seed)
+	}
+
+	f.Fuzz(func(t *testing.T, code string) {
+		t.Logf("fuzz input: %q", code)
+		lex1 := CreateLexer("test.hope", code)
+		tokens1, err1 := lex1.Tokenize()
+
+		lex2 := CreateLexer("test.hope", code)
+		tokens2, err2 := lex2.Tokenize()
+
+		if err1 != nil && err2 != nil {
+			var targetErr1 *LangErr.LangError
+			var targetErr2 *LangErr.LangError
+			if errors.As(err1, &targetErr1) && errors.As(err2, &targetErr2) {
+				if !reflect.DeepEqual(targetErr1, targetErr2) {
+					t.Fatalf("non-deterministic  Tokens tree for %q:\nfirst = %#v\nsecond= %#v", code, tokens1, tokens2)
+				}
+			}
+			return
+
+		}
+
+	})
+
+}
