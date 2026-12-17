@@ -11,11 +11,11 @@ import (
 )
 
 var GlobalConsts = map[string]Val{
-	"true":  &hpNumber{value: 1, Type: "BOOL"},
-	"True":  &hpNumber{value: 1, Type: "BOOL"},
-	"False": &hpNumber{value: 0, Type: "BOOL"},
-	"false": &hpNumber{value: 0, Type: "BOOL"},
-	"null":  &hpNumber{value: 0, Type: "NULL"},
+	"true":  &hpNumber{Value: 1, Type: "BOOL"},
+	"True":  &hpNumber{Value: 1, Type: "BOOL"},
+	"False": &hpNumber{Value: 0, Type: "BOOL"},
+	"false": &hpNumber{Value: 0, Type: "BOOL"},
+	"null":  &hpNumber{Value: 0, Type: "NULL"},
 }
 
 func CreateInterPreter(InfiniteAllowed bool, loopLimit int64) Interpreter {
@@ -85,11 +85,11 @@ func (inter *Interpreter) visitListNode(node parser.ListNode, context Context) R
 		if currRes.Err != nil || currRes.ShouldReturn() {
 			return currRes
 		}
-		elements[i] = currRes.value
+		elements[i] = currRes.Value
 	}
-	return res.success(&hpList{elements: elements,
+	return res.success(&hpList{Elements: elements,
 		BaseValue: BaseValue{
-			context:  &context,
+			Context:  &context,
 			StartPos: node.StartPos,
 			EndPos:   node.EndPos,
 		}})
@@ -99,9 +99,9 @@ func (inter *Interpreter) visitStringNode(node parser.StringNode, context Contex
 
 	return res.success(
 		&hpString{
-			value: node.Token.Value,
+			Value: node.Token.Value,
 			BaseValue: BaseValue{
-				context:  &context,
+				Context:  &context,
 				StartPos: node.StartPos,
 				EndPos:   node.EndPos,
 			},
@@ -116,10 +116,10 @@ func (inter *Interpreter) visitNumberNode(node parser.NumberNode, context Contex
 	num, _ := strconv.ParseFloat(node.Token.Value, 64)
 	return res.success(
 		&hpNumber{
-			value: num,
+			Value: num,
 			Type:  node.Token.Type,
 			BaseValue: BaseValue{
-				context:  &context,
+				Context:  &context,
 				StartPos: node.StartPos,
 				EndPos:   node.EndPos,
 			},
@@ -199,7 +199,7 @@ func (inter *Interpreter) visitUnaryOperationNode(node parser.UnaryOperationNode
 	var err error
 
 	if node.OpToken.Type == lexer.TOKEN_MINUS {
-		num, err = num.mul(&hpNumber{value: -1, Type: lexer.TOKEN_INT})
+		num, err = num.mul(&hpNumber{Value: -1, Type: lexer.TOKEN_INT})
 	} else if node.OpToken.Matches(lexer.TOKEN_KEYWORD, "not") {
 		num, err = num.not()
 	}
@@ -225,8 +225,10 @@ func (inter *Interpreter) visitListAcssesNode(node parser.ListAcssesNode, contex
 	if err != nil {
 		return res.failure(&LangErr.LangError{Name: "RuntimeError", Details: fmt.Sprintf("%s object is not int index ", listName)})
 	}
-
-	return res.success(list.elements[idx])
+	if idx >= len(list.Elements) {
+		return res.failure(&LangErr.LangError{Name: "RuntimeError", Details: fmt.Sprintf("%d  is out rof range", idx)})
+	}
+	return res.success(list.Elements[idx])
 }
 func (inter *Interpreter) visitForNode(node parser.ForNode, context Context) RuntimeResult {
 	res := RuntimeResult{}
@@ -250,7 +252,7 @@ func (inter *Interpreter) visitForNode(node parser.ForNode, context Context) Run
 	var skip *hpNumber
 
 	if node.SkipValueNode == nil {
-		skip = &hpNumber{value: 1, Type: lexer.TOKEN_INT}
+		skip = &hpNumber{Value: 1, Type: lexer.TOKEN_INT}
 	} else {
 		skipVal := res.Register(inter.Visit(node.SkipValueNode, context))
 		skip, ok = skipVal.(*hpNumber)
@@ -261,16 +263,16 @@ func (inter *Interpreter) visitForNode(node parser.ForNode, context Context) Run
 	varNameVal := res.Register(inter.Visit(node.VarNameNode, context))
 	varName, _ := varNameVal.(*hpString) // skipping check because it is checked in parser
 
-	context.Table.Set(varName.value, start)
+	context.Table.Set(varName.Value, start)
 	idxVal := start
-	length := int(((end.value) - start.value) / skip.value)
+	length := int(((end.Value) - start.Value) / skip.Value)
 	if length < 0 {
 		length *= -1
 	}
 	var Values = make([]Val, length)
 	idx := 0
 
-	for forConditon(idxVal.value, skip.value, end.value) {
+	for forConditon(idxVal.Value, skip.Value, end.Value) {
 		currVal := res.Register(inter.Visit(node.BodyNode, context))
 		if res.ShouldReturn() && res.ShouldBreak == false && res.ShouldContinue == false {
 			return res
@@ -278,7 +280,7 @@ func (inter *Interpreter) visitForNode(node parser.ForNode, context Context) Run
 		if res.ShouldBreak {
 			break
 		}
-		idxVal.value += skip.value
+		idxVal.Value += skip.Value
 
 		if res.ShouldContinue {
 			continue
@@ -288,10 +290,10 @@ func (inter *Interpreter) visitForNode(node parser.ForNode, context Context) Run
 
 	}
 	if node.ShouldReturnNull {
-		return res.success(&hpNumber{Type: "NULL", value: 0})
+		return res.success(&hpNumber{Type: "NULL", Value: 0})
 	}
 
-	return res.success(&hpList{elements: Values})
+	return res.success(&hpList{Elements: Values})
 }
 func forConditon(curr float64, skip float64, end float64) bool {
 	return (skip > 0 && curr < end) || (skip < 0 && curr > end)
@@ -310,7 +312,7 @@ func (inter *Interpreter) visitWhileNode(node parser.WhileNode, context Context)
 		if !ok || res.ShouldReturn() {
 			return res.failure(&LangErr.LangError{Name: "RunTimeError", Details: "Expected Bool conditon Found "})
 		}
-		if condVal.value != 1 {
+		if condVal.Value != 1 {
 			break
 		}
 
@@ -330,7 +332,7 @@ func (inter *Interpreter) visitWhileNode(node parser.WhileNode, context Context)
 	if node.ShouldReturnNull {
 		return res.success(&hpNumber{Type: "NULL"})
 	}
-	return res.success(&hpList{elements: values, BaseValue: BaseValue{context: &context, StartPos: node.StartPos, EndPos: node.EndPos}})
+	return res.success(&hpList{Elements: values, BaseValue: BaseValue{Context: &context, StartPos: node.StartPos, EndPos: node.EndPos}})
 }
 
 func (inter *Interpreter) VisitIfNode(node parser.IfNode, context Context) RuntimeResult {
@@ -357,7 +359,7 @@ func (inter *Interpreter) VisitIfNode(node parser.IfNode, context Context) Runti
 				return res
 			}
 			if caseNode.ShouldReturnNull {
-				return res.success(&hpNumber{Type: "NULL", value: 0})
+				return res.success(&hpNumber{Type: "NULL", Value: 0})
 			}
 			return res.success(stmtsRes)
 
@@ -376,12 +378,12 @@ func (inter *Interpreter) VisitIfNode(node parser.IfNode, context Context) Runti
 			return res
 		}
 		if caseNode.ShouldReturnNull {
-			return res.success(&hpNumber{Type: "NULL", value: 0})
+			return res.success(&hpNumber{Type: "NULL", Value: 0})
 		}
 		return res.success(elseVal)
 	}
 
-	return res.success(&hpNumber{Type: "NULL", value: 0})
+	return res.success(&hpNumber{Type: "NULL", Value: 0})
 }
 
 func (inter *Interpreter) visitBreakNode() RuntimeResult {
@@ -403,7 +405,7 @@ func (inter *Interpreter) visitReturnkNode(node parser.ReturnNode, context Conte
 			return res
 		}
 	} else {
-		returnVal = &hpNumber{Type: "NULL", value: 0}
+		returnVal = &hpNumber{Type: "NULL", Value: 0}
 	}
 
 	return res.success(returnVal)
@@ -411,16 +413,16 @@ func (inter *Interpreter) visitReturnkNode(node parser.ReturnNode, context Conte
 
 func (inter *Interpreter) visitFuncDefNode(node parser.FuncDefNode, context Context) RuntimeResult {
 	res := RuntimeResult{}
-	argNames := make([]string, len(node.ArgNameTokens))
+	ArgNames := make([]string, len(node.ArgNameTokens))
 
 	for i, tok := range node.ArgNameTokens {
-		argNames[i] = tok.Value
+		ArgNames[i] = tok.Value
 	}
 	funcVal := hpFunction{
 		Name:               node.VarNameToken.Value,
 		BodyNode:           node.BodyNode,
-		argNames:           argNames,
-		should_return_null: node.ShouldReturnNull,
+		ArgNames:           ArgNames,
+		Should_return_null: node.ShouldReturnNull,
 	}
 	if node.VarNameToken.Value != "" {
 		context.Table.Set(node.VarNameToken.Value, &funcVal)
@@ -456,7 +458,7 @@ func (inter *Interpreter) visitCallNode(node parser.CallNode, context Context) R
 		return res
 	}
 	retValue := res.Register(inter.Visit(funcVal.BodyNode, newContext))
-	if res.ShouldReturn() && res.funcReturnValue == nil {
+	if res.ShouldReturn() && res.FuncReturnValue == nil {
 		return res
 	}
 

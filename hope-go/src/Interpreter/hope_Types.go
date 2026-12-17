@@ -31,7 +31,7 @@ type Val interface {
 	string() string
 }
 type BaseValue struct {
-	context  *Context
+	Context  *Context
 	StartPos *position.Position
 	EndPos   *position.Position
 }
@@ -113,7 +113,7 @@ func (val *BaseValue) Copy() Val {
 
 // hope string
 type hpString struct {
-	value string
+	Value string
 	BaseValue
 }
 
@@ -124,7 +124,7 @@ func (hps *hpString) add(other Val) (Val, error) {
 		return nil, hps.IllegalOperation(other)
 	}
 	return &hpString{
-		value:     hps.value + rhs.value,
+		Value:     hps.Value + rhs.Value,
 		BaseValue: hps.BaseValue,
 	}, nil
 }
@@ -135,35 +135,48 @@ func (hps *hpString) mul(other Val) (Val, error) {
 	if !ok {
 		return nil, hps.IllegalOperation(other)
 	}
-	if hps.value == "" {
-		return &hpString{BaseValue: hps.BaseValue}, nil
+
+	if math.IsNaN(rhs.Value) || math.IsInf(rhs.Value, 0) || rhs.Value < 0 {
+		return nil, hps.IllegalOperation(other)
 	}
-	var newStr strings.Builder
-	for i := 0; i < int(rhs.value); i++ {
-		newStr.WriteString(hps.value)
+	if math.Trunc(rhs.Value) != rhs.Value {
+		return nil, hps.IllegalOperation(other)
 	}
 
-	return &hpString{value: newStr.String(), BaseValue: hps.BaseValue}, nil
+	if hps.Value == "" || rhs.Value == 0 {
+		return &hpString{BaseValue: hps.BaseValue}, nil
+	}
+
+	maxCount := 64 << 10 / len(hps.Value)
+	if rhs.Value > float64(maxCount) {
+		return nil, hps.IllegalOperation(other)
+	}
+
+	count := int(rhs.Value)
+	return &hpString{
+		Value:     strings.Repeat(hps.Value, count),
+		BaseValue: hps.BaseValue,
+	}, nil
 }
 func (hps *hpString) length() hpNumber {
-	return hpNumber{value: float64(len(hps.value))}
+	return hpNumber{Value: float64(len(hps.Value))}
 }
 func (hps *hpString) string() string {
-	return "string:" + hps.value
+	return "string:" + hps.Value
 }
 func (hps *hpString) Copy() Val {
 	if hps == nil {
 		return nil
 	}
-	return &hpString{value: hps.value, BaseValue: hps.BaseValue}
+	return &hpString{Value: hps.Value, BaseValue: hps.BaseValue}
 }
 func (hps *hpString) isTrue() (bool, error) {
-	return hps.value != "", nil
+	return hps.Value != "", nil
 }
 
 // hope Number
 type hpNumber struct {
-	value float64
+	Value float64
 	Type  string
 	BaseValue
 }
@@ -178,8 +191,8 @@ func (hps *hpNumber) add(other Val) (Val, error) {
 		numType = hps.Type
 	}
 
-	return &hpNumber{value: rhs.value + hps.value, Type: numType,
-		BaseValue: BaseValue{context: hps.context,
+	return &hpNumber{Value: rhs.Value + hps.Value, Type: numType,
+		BaseValue: BaseValue{Context: hps.Context,
 			StartPos: hps.StartPos,
 			EndPos:   rhs.EndPos,
 		}}, nil
@@ -194,8 +207,8 @@ func (hps *hpNumber) sub(other Val) (Val, error) {
 		numType = hps.Type
 	}
 
-	return &hpNumber{value: hps.value - rhs.value, Type: numType,
-		BaseValue: BaseValue{context: hps.context,
+	return &hpNumber{Value: hps.Value - rhs.Value, Type: numType,
+		BaseValue: BaseValue{Context: hps.Context,
 			StartPos: hps.StartPos,
 			EndPos:   rhs.EndPos,
 		}}, nil
@@ -205,13 +218,13 @@ func (hps *hpNumber) div(other Val) (Val, error) {
 	if !ok {
 		return nil, hps.IllegalOperation(other)
 	}
-	if rhs.value == 0 {
+	if rhs.Value == 0 {
 		return nil, &LangErr.LangError{Name: "RunTimeError", Details: "Divison By Zero"}
 	}
 	numType := "FLOAT"
 
-	return &hpNumber{value: hps.value / rhs.value, Type: numType,
-		BaseValue: BaseValue{context: hps.context,
+	return &hpNumber{Value: hps.Value / rhs.Value, Type: numType,
+		BaseValue: BaseValue{Context: hps.Context,
 			StartPos: hps.StartPos,
 			EndPos:   rhs.EndPos,
 		}}, nil
@@ -226,8 +239,8 @@ func (hps *hpNumber) mul(other Val) (Val, error) {
 		numType = hps.Type
 	}
 
-	return &hpNumber{value: rhs.value * hps.value, Type: numType,
-		BaseValue: BaseValue{context: hps.context,
+	return &hpNumber{Value: rhs.Value * hps.Value, Type: numType,
+		BaseValue: BaseValue{Context: hps.Context,
 			StartPos: hps.StartPos,
 			EndPos:   rhs.EndPos,
 		}}, nil
@@ -238,11 +251,11 @@ func (hps *hpNumber) mod(other Val) (Val, error) {
 	if !ok {
 		return nil, hps.IllegalOperation(other)
 	}
-	if int(rhs.value) == 0 {
+	if int(rhs.Value) == 0 {
 		return nil, &LangErr.LangError{Name: "RunTimeError", Details: "division by zero"}
 	}
-	return &hpNumber{value: float64(int(hps.value) % int(rhs.value)), Type: "INTEGER",
-		BaseValue: BaseValue{context: hps.context,
+	return &hpNumber{Value: float64(int(hps.Value) % int(rhs.Value)), Type: "INTEGER",
+		BaseValue: BaseValue{Context: hps.Context,
 			StartPos: hps.StartPos,
 			EndPos:   rhs.EndPos,
 		}}, nil
@@ -258,8 +271,8 @@ func (hps *hpNumber) pow(other Val) (Val, error) {
 		numType = hps.Type
 	}
 
-	return &hpNumber{value: math.Pow(hps.value, rhs.value), Type: numType,
-		BaseValue: BaseValue{context: hps.context,
+	return &hpNumber{Value: math.Pow(hps.Value, rhs.Value), Type: numType,
+		BaseValue: BaseValue{Context: hps.Context,
 			StartPos: hps.StartPos,
 			EndPos:   rhs.EndPos,
 		}}, nil
@@ -271,8 +284,8 @@ func (hps *hpNumber) ee(other Val) (Val, error) {
 		return nil, hps.IllegalOperation(other)
 	}
 
-	return &hpNumber{value: boolToNum(hps.value == rhs.value), Type: "BOOL",
-		BaseValue: BaseValue{context: hps.context,
+	return &hpNumber{Value: boolToNum(hps.Value == rhs.Value), Type: "BOOL",
+		BaseValue: BaseValue{Context: hps.Context,
 			StartPos: hps.StartPos,
 			EndPos:   rhs.EndPos,
 		}}, nil
@@ -282,8 +295,8 @@ func (hps *hpNumber) ne(other Val) (Val, error) {
 	if !ok {
 		return nil, hps.IllegalOperation(other)
 	}
-	return &hpNumber{value: boolToNum(hps.value != rhs.value), Type: "BOOL",
-		BaseValue: BaseValue{context: hps.context,
+	return &hpNumber{Value: boolToNum(hps.Value != rhs.Value), Type: "BOOL",
+		BaseValue: BaseValue{Context: hps.Context,
 			StartPos: hps.StartPos,
 			EndPos:   rhs.EndPos,
 		}}, nil
@@ -293,8 +306,8 @@ func (hps *hpNumber) lt(other Val) (Val, error) {
 	if !ok {
 		return nil, hps.IllegalOperation(other)
 	}
-	return &hpNumber{value: boolToNum(hps.value < rhs.value), Type: "BOOL",
-		BaseValue: BaseValue{context: hps.context,
+	return &hpNumber{Value: boolToNum(hps.Value < rhs.Value), Type: "BOOL",
+		BaseValue: BaseValue{Context: hps.Context,
 			StartPos: hps.StartPos,
 			EndPos:   rhs.EndPos,
 		}}, nil
@@ -306,8 +319,8 @@ func (hps *hpNumber) lte(other Val) (Val, error) {
 		return nil, hps.IllegalOperation(other)
 	}
 
-	return &hpNumber{value: boolToNum(hps.value <= rhs.value), Type: "BOOL",
-		BaseValue: BaseValue{context: hps.context,
+	return &hpNumber{Value: boolToNum(hps.Value <= rhs.Value), Type: "BOOL",
+		BaseValue: BaseValue{Context: hps.Context,
 			StartPos: hps.StartPos,
 			EndPos:   rhs.EndPos,
 		}}, nil
@@ -317,8 +330,8 @@ func (hps *hpNumber) gt(other Val) (Val, error) {
 	if !ok {
 		return nil, hps.IllegalOperation(other)
 	}
-	return &hpNumber{value: boolToNum(hps.value > rhs.value), Type: "BOOL",
-		BaseValue: BaseValue{context: hps.context,
+	return &hpNumber{Value: boolToNum(hps.Value > rhs.Value), Type: "BOOL",
+		BaseValue: BaseValue{Context: hps.Context,
 			StartPos: hps.StartPos,
 			EndPos:   rhs.EndPos,
 		}}, nil
@@ -329,8 +342,8 @@ func (hps *hpNumber) gte(other Val) (Val, error) {
 	if !ok {
 		return nil, hps.IllegalOperation(other)
 	}
-	return &hpNumber{value: boolToNum(hps.value >= rhs.value), Type: "BOOL",
-		BaseValue: BaseValue{context: hps.context,
+	return &hpNumber{Value: boolToNum(hps.Value >= rhs.Value), Type: "BOOL",
+		BaseValue: BaseValue{Context: hps.Context,
 			StartPos: hps.StartPos,
 			EndPos:   rhs.EndPos,
 		}}, nil
@@ -340,8 +353,8 @@ func (hps *hpNumber) and(other Val) (Val, error) {
 	if !ok {
 		return nil, hps.IllegalOperation(other)
 	}
-	return &hpNumber{value: boolToNum(numToBool(hps.value) && numToBool(rhs.value)), Type: "BOOL",
-		BaseValue: BaseValue{context: hps.context,
+	return &hpNumber{Value: boolToNum(numToBool(hps.Value) && numToBool(rhs.Value)), Type: "BOOL",
+		BaseValue: BaseValue{Context: hps.Context,
 			StartPos: hps.StartPos,
 			EndPos:   rhs.EndPos,
 		}}, nil
@@ -351,8 +364,8 @@ func (hps *hpNumber) or(other Val) (Val, error) {
 	if !ok {
 		return nil, hps.IllegalOperation(other)
 	}
-	return &hpNumber{value: boolToNum(numToBool(hps.value) || numToBool(rhs.value)), Type: "BOOL",
-		BaseValue: BaseValue{context: hps.context,
+	return &hpNumber{Value: boolToNum(numToBool(hps.Value) || numToBool(rhs.Value)), Type: "BOOL",
+		BaseValue: BaseValue{Context: hps.Context,
 			StartPos: hps.StartPos,
 			EndPos:   rhs.EndPos,
 		}}, nil
@@ -360,13 +373,13 @@ func (hps *hpNumber) or(other Val) (Val, error) {
 func (hps *hpNumber) not() (Val, error) {
 
 	var result float64
-	if hps.value >= 1 {
+	if hps.Value >= 1 {
 		result = 0
 	} else {
 		result = 1
 	}
-	return &hpNumber{value: result, Type: "BOOL",
-		BaseValue: BaseValue{context: hps.context,
+	return &hpNumber{Value: result, Type: "BOOL",
+		BaseValue: BaseValue{Context: hps.Context,
 			StartPos: hps.StartPos,
 			EndPos:   hps.EndPos,
 		}}, nil
@@ -375,14 +388,14 @@ func (hps *hpNumber) string() string {
 	var resStr string
 	switch hps.Type {
 	case "":
-		resStr = fmt.Sprintf("INTEGER:%d", int(hps.value))
+		resStr = fmt.Sprintf("INTEGER:%d", int(hps.Value))
 	case "NULL":
 		resStr = "<nil>"
 
 	case "BOOL":
-		resStr = fmt.Sprintf("BOOL:%t", numToBool(hps.value))
+		resStr = fmt.Sprintf("BOOL:%t", numToBool(hps.Value))
 	default:
-		resStr = fmt.Sprintf("%s:%d", hps.Type, int(hps.value))
+		resStr = fmt.Sprintf("%s:%d", hps.Type, int(hps.Value))
 
 	}
 
@@ -392,11 +405,11 @@ func (hps *hpNumber) Copy() Val {
 	if hps == nil {
 		return nil
 	}
-	return &hpNumber{value: hps.value, Type: hps.Type, BaseValue: hps.BaseValue}
+	return &hpNumber{Value: hps.Value, Type: hps.Type, BaseValue: hps.BaseValue}
 }
 
 func (hps *hpNumber) isTrue() (bool, error) {
-	return hps.value > 0, nil
+	return hps.Value > 0, nil
 }
 
 func numToBool(num float64) bool {
@@ -414,23 +427,23 @@ func boolToNum(cond bool) float64 {
 
 // hope list
 type hpList struct {
-	elements []Val
+	Elements []Val
 	BaseValue
 }
 
 func (hps *hpList) string() string {
-	if len(hps.elements) == 0 {
+	if len(hps.Elements) == 0 {
 		return ""
 	}
-	if len(hps.elements) == 1 {
-		if hps.elements[0] == nil {
+	if len(hps.Elements) == 1 {
+		if hps.Elements[0] == nil {
 			return "<nil>"
 		}
-		return hps.elements[0].string()
+		return hps.Elements[0].string()
 	}
-	var resStr = make([]string, len(hps.elements))
+	var resStr = make([]string, len(hps.Elements))
 
-	for i, elem := range hps.elements {
+	for i, elem := range hps.Elements {
 		if elem == nil {
 			resStr[i] = "<nil>"
 		} else {
@@ -447,7 +460,7 @@ func (hps *hpList) add(other Val) (Val, error) {
 		return nil, hps.IllegalOperation(other)
 	}
 	return &hpList{
-		elements:  append(hps.elements, rhs.elements...),
+		Elements:  append(hps.Elements, rhs.Elements...),
 		BaseValue: hps.BaseValue,
 	}, nil
 }
@@ -459,12 +472,12 @@ func (hps *hpList) mul(other Val) (Val, error) {
 		return nil, hps.IllegalOperation(other)
 	}
 	var newarr []Val
-	for i := 1; i < int(rhs.value); i++ {
-		newarr = append(newarr, hps.elements...)
+	for i := 1; i < int(rhs.Value); i++ {
+		newarr = append(newarr, hps.Elements...)
 	}
 
-	return &hpList{elements: newarr, BaseValue: hps.BaseValue}, nil
+	return &hpList{Elements: newarr, BaseValue: hps.BaseValue}, nil
 }
 func (hps *hpList) isTrue() (bool, error) {
-	return len(hps.elements) != 0, nil
+	return len(hps.Elements) != 0, nil
 }
