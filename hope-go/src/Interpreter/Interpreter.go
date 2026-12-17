@@ -18,15 +18,17 @@ var GlobalConsts = map[string]Val{
 	"null":  &hpNumber{value: 0, Type: "NULL"},
 }
 
-func CreateInterPreter() Interpreter {
+func CreateInterPreter(InfiniteAllowed bool, loopLimit int64) Interpreter {
 	Table := maps.Clone(GlobalConsts)
 	context := Context{Display: "<module>", Table: &SymbolTable{Symbols: Table}}
-	return Interpreter{GlobalContext: context}
+	return Interpreter{GlobalContext: context, InfiniteAllowed: InfiniteAllowed, LoopLimit: loopLimit}
 
 }
 
 type Interpreter struct {
-	GlobalContext Context
+	InfiniteAllowed bool
+	LoopLimit       int64
+	GlobalContext   Context
 }
 
 func (inter *Interpreter) Visit(node parser.Node, context Context) RuntimeResult {
@@ -297,9 +299,13 @@ func forConditon(curr float64, skip float64, end float64) bool {
 
 func (inter *Interpreter) visitWhileNode(node parser.WhileNode, context Context) RuntimeResult {
 	res := RuntimeResult{}
+	loopLimit := inter.LoopLimit
 
 	var values []Val
 	for {
+		if !inter.InfiniteAllowed && loopLimit < 0 {
+			break
+		}
 		condVal, ok := res.Register(inter.Visit(node.ConditionNode, context)).(*hpNumber)
 		if !ok || res.ShouldReturn() {
 			return res.failure(&LangErr.LangError{Name: "RunTimeError", Details: "Expected Bool conditon Found "})
@@ -319,6 +325,7 @@ func (inter *Interpreter) visitWhileNode(node parser.WhileNode, context Context)
 			return res
 		}
 		values = append(values, currValue)
+		loopLimit -= 1
 	}
 	if node.ShouldReturnNull {
 		return res.success(&hpNumber{Type: "NULL"})
