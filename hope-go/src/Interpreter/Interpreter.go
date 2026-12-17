@@ -257,7 +257,11 @@ func (inter *Interpreter) visitForNode(node parser.ForNode, context Context) Run
 
 	context.Table.Set(varName.value, start)
 	idxVal := start
-	var Values = make([]Val, int(((end.value)-start.value)/skip.value))
+	length := int(((end.value) - start.value) / skip.value)
+	if length < 0 {
+		length *= -1
+	}
+	var Values = make([]Val, length)
 	idx := 0
 
 	for forConditon(idxVal.value, skip.value, end.value) {
