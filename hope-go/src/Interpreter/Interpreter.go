@@ -186,7 +186,11 @@ func (inter *Interpreter) visitBinOpertaionNode(node parser.BinOpertaionNode, co
 
 func (inter *Interpreter) visitUnaryOperationNode(node parser.UnaryOperationNode, context Context) RuntimeResult {
 	res := RuntimeResult{}
+
 	num := res.Register(inter.Visit(node.Node, context))
+	if _, ok := num.(*hpNumber); !ok {
+		return res.failure(&LangErr.LangError{Name: "RunTimeError", Details: fmt.Sprintf("Invalid operation on %v", node.Node)})
+	}
 	if res.ShouldReturn() {
 		return res
 	}
