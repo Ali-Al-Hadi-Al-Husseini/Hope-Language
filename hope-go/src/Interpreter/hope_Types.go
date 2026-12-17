@@ -135,6 +135,9 @@ func (hps *hpString) mul(other Val) (Val, error) {
 	if !ok {
 		return nil, hps.IllegalOperation(other)
 	}
+	if hps.value == "" {
+		return &hpString{BaseValue: hps.BaseValue}, nil
+	}
 	var newStr strings.Builder
 	for i := 0; i < int(rhs.value); i++ {
 		newStr.WriteString(hps.value)
