@@ -18,3 +18,7 @@ func (err *LangError) Error() string {
 	result := fmt.Sprintf("%s: %q \n File %s, line %d \n\n%q", err.Name, err.Details, err.StartPos.File.Name, err.StartPos.Line+1, arrows_string)
 	return result
 }
+
+func (err *LangError) String() string {
+	return err.Name + ":" + err.Details
+}
