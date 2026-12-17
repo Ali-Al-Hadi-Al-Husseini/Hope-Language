@@ -235,7 +235,7 @@ func (hps *hpNumber) mod(other Val) (Val, error) {
 	if !ok {
 		return nil, hps.IllegalOperation(other)
 	}
-	if rhs.value == 0 {
+	if int(rhs.value) == 0 {
 		return nil, &LangErr.LangError{Name: "RunTimeError", Details: "division by zero"}
 	}
 	return &hpNumber{value: float64(int(hps.value) % int(rhs.value)), Type: "INTEGER",
@@ -420,6 +420,9 @@ func (hps *hpList) string() string {
 		return ""
 	}
 	if len(hps.elements) == 1 {
+		if hps.elements[0] == nil {
+			return "<nil>"
+		}
 		return hps.elements[0].string()
 	}
 	var resStr = make([]string, len(hps.elements))
