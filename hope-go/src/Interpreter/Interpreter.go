@@ -18,17 +18,35 @@ var GlobalConsts = map[string]Val{
 	"null":  &hpNumber{Value: 0, Type: "NULL"},
 }
 
-func CreateInterPreter(InfiniteAllowed bool, loopLimit int64) Interpreter {
+func CreateInterPreter() Interpreter {
 	Table := maps.Clone(GlobalConsts)
 	context := Context{Display: "<module>", Table: &SymbolTable{Symbols: Table}}
-	return Interpreter{GlobalContext: context, InfiniteAllowed: InfiniteAllowed, LoopLimit: loopLimit}
+	return Interpreter{GlobalContext: context, infiniteAllowed: true, recursionLimit: 1000}
 
 }
 
 type Interpreter struct {
-	InfiniteAllowed bool
-	LoopLimit       int64
+	recursionLimit  int
+	infiniteAllowed bool
+	loopLimit       int
 	GlobalContext   Context
+}
+
+func (inter *Interpreter) SetRecursionLimit(limit int) {
+	inter.recursionLimit = limit
+}
+func (inter *Interpreter) SetLoopLimit(limit int) {
+	inter.loopLimit = limit
+	inter.infiniteAllowed = false
+}
+func (inter *Interpreter) AllowInfiniteLoop() {
+	inter.infiniteAllowed = true
+}
+func (inter *Interpreter) GetLoopLimit() int {
+	return inter.loopLimit
+}
+func (inter *Interpreter) GetRecursionLimit() int {
+	return inter.recursionLimit
 }
 
 func (inter *Interpreter) Visit(node parser.Node, context Context) RuntimeResult {
@@ -263,16 +281,22 @@ func (inter *Interpreter) visitForNode(node parser.ForNode, context Context) Run
 	varNameVal := res.Register(inter.Visit(node.VarNameNode, context))
 	varName, _ := varNameVal.(*hpString) // skipping check because it is checked in parser
 
+	loopLimit := inter.loopLimit
 	context.Table.Set(varName.Value, start)
 	idxVal := start
 	length := int(((end.Value) - start.Value) / skip.Value)
 	if length < 0 {
 		length *= -1
 	}
-	var Values = make([]Val, length)
-	idx := 0
+	if length > int(loopLimit) {
+		length = int(loopLimit)
+	}
+	var values []Val
 
 	for forConditon(idxVal.Value, skip.Value, end.Value) {
+		if !inter.infiniteAllowed && loopLimit < 0 {
+			break
+		}
 		currVal := res.Register(inter.Visit(node.BodyNode, context))
 		if res.ShouldReturn() && res.ShouldBreak == false && res.ShouldContinue == false {
 			return res
@@ -285,15 +309,15 @@ func (inter *Interpreter) visitForNode(node parser.ForNode, context Context) Run
 		if res.ShouldContinue {
 			continue
 		}
-		Values[idx] = currVal
-		idx += 1
 
+		values = append(values, currVal)
+		loopLimit -= 1
 	}
 	if node.ShouldReturnNull {
 		return res.success(&hpNumber{Type: "NULL", Value: 0})
 	}
 
-	return res.success(&hpList{Elements: Values})
+	return res.success(&hpList{Elements: values})
 }
 func forConditon(curr float64, skip float64, end float64) bool {
 	return (skip > 0 && curr < end) || (skip < 0 && curr > end)
@@ -301,11 +325,11 @@ func forConditon(curr float64, skip float64, end float64) bool {
 
 func (inter *Interpreter) visitWhileNode(node parser.WhileNode, context Context) RuntimeResult {
 	res := RuntimeResult{}
-	loopLimit := inter.LoopLimit
+	loopLimit := inter.loopLimit
 
 	var values []Val
 	for {
-		if !inter.InfiniteAllowed && loopLimit < 0 {
+		if !inter.infiniteAllowed && loopLimit < 0 {
 			break
 		}
 		condVal, ok := res.Register(inter.Visit(node.ConditionNode, context)).(*hpNumber)
@@ -326,8 +350,10 @@ func (inter *Interpreter) visitWhileNode(node parser.WhileNode, context Context)
 		if res.ShouldReturn() {
 			return res
 		}
-		values = append(values, currValue)
 		loopLimit -= 1
+
+		values = append(values, currValue)
+
 	}
 	if node.ShouldReturnNull {
 		return res.success(&hpNumber{Type: "NULL"})

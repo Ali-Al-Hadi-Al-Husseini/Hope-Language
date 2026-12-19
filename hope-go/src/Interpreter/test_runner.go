@@ -29,7 +29,7 @@ func runner(Case testCase, t *testing.T) {
 		errCheck(ast.Err, Case, t, "Parser")
 		return
 	}
-	inter := CreateInterPreter(true, 1)
+	inter := CreateInterPreter()
 	interRes := inter.Visit(ast.Node, inter.GlobalContext)
 
 	if interRes.Err != nil {
