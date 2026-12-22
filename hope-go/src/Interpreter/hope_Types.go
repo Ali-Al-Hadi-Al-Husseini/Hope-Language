@@ -471,6 +471,22 @@ func (hps *hpList) mul(other Val) (Val, error) {
 	if !ok {
 		return nil, hps.IllegalOperation(other)
 	}
+
+	if math.IsNaN(rhs.Value) || math.IsInf(rhs.Value, 0) || rhs.Value < 0 {
+		return nil, hps.IllegalOperation(other)
+	}
+	if math.Trunc(rhs.Value) != rhs.Value {
+		return nil, hps.IllegalOperation(other)
+	}
+
+	if len(hps.Elements) == 0 || rhs.Value == 0 {
+		return &hpList{Elements: make([]Val, 0), BaseValue: hps.BaseValue}, nil
+	}
+
+	maxCount := 64 << 10 / len(hps.Elements)
+	if rhs.Value > float64(maxCount) {
+		return nil, hps.IllegalOperation(other)
+	}
 	var newarr []Val
 	for i := 1; i < int(rhs.Value); i++ {
 		newarr = append(newarr, hps.Elements...)
