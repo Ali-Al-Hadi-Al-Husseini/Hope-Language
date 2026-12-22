@@ -66,6 +66,7 @@ func (res *RuntimeResult) ShouldReturn() bool {
 
 func (res *RuntimeResult) successReturn(val Val) RuntimeResult {
 	res.reset()
+	res.success(val)
 	res.FuncReturnValue = val
 	return *res
 }
