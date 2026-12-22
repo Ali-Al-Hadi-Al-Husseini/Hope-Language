@@ -192,10 +192,16 @@ func (inter *Interpreter) visitBinOpertaionNode(node parser.BinOpertaionNode, co
 	if res.ShouldReturn() {
 		return res
 	}
+
+	if node.Operation.Type == lexer.TOKEN_PLUS {
+		fmt.Println("hola amigo!")
+	}
+
 	right := res.Register(inter.Visit(node.RightNode, context))
 	if res.ShouldReturn() {
 		return res
 	}
+
 	val, err := performBinOp(node.Operation, left, right)
 
 	if err != nil {
@@ -414,12 +420,12 @@ func (inter *Interpreter) VisitIfNode(node parser.IfNode, context Context) Runti
 
 func (inter *Interpreter) visitBreakNode() RuntimeResult {
 	res := RuntimeResult{}
-	res.ShouldBreak = true
+	res.successBreak()
 	return res
 }
 func (inter *Interpreter) visitContinueNode() RuntimeResult {
 	res := RuntimeResult{}
-	res.ShouldContinue = true
+	res.successContinue()
 	return res
 }
 func (inter *Interpreter) visitReturnkNode(node parser.ReturnNode, context Context) RuntimeResult {
@@ -434,7 +440,7 @@ func (inter *Interpreter) visitReturnkNode(node parser.ReturnNode, context Conte
 		returnVal = &hpNumber{Type: "NULL", Value: 0}
 	}
 
-	return res.success(returnVal)
+	return res.successReturn(returnVal)
 }
 
 func (inter *Interpreter) visitFuncDefNode(node parser.FuncDefNode, context Context) RuntimeResult {
@@ -468,16 +474,42 @@ func (inter *Interpreter) visitCallNode(node parser.CallNode, context Context) R
 		return res.failure(&LangErr.LangError{Name: "RunTimeError", Details: "Non Function objects are not Callable"})
 
 	}
+	varAccs, ok := node.NodeToCall.(*parser.VarAccessNode)
+	var funcName string
+	if ok && varAccs.Token.Value != "" {
+		funcName = varAccs.Token.Value
+	}
+
 	argVals := make([]Val, len(node.ArgNodes))
 	for i, valNode := range node.ArgNodes {
 		argVals[i] = res.Register(inter.Visit(valNode, context))
 	}
 	newContext := Context{
-		Display: "",
+		Display: fmt.Sprintf("func:%s", funcName),
 		Table: &SymbolTable{
 			Parent:  context.Table,
 			Symbols: make(map[string]Val),
 		},
+	}
+	if context.Display == newContext.Display {
+		val, ok := context.Table.Symbols["1!!RecursionLimit"]
+
+		if !ok {
+			context.Table.Symbols["1!!RecursionLimit"] = &hpNumber{Value: float64(inter.recursionLimit), Type: lexer.TOKEN_INT}
+			val = context.Table.Symbols["1!!RecursionLimit"]
+		}
+
+		numVal, isnum := val.(*hpNumber)
+		if !isnum {
+			return res.failure(&LangErr.LangError{Name: "RunTimeError", Details: "Recursion Limit is set to None number value"})
+		} else if numVal.Value == 0 {
+			return res.failure(&LangErr.LangError{Name: "RunTimeError", Details: "Recursion Limit is reached"})
+		}
+		newVal, err := performBinOp(lexer.Token{Type: lexer.TOKEN_MINUS}, val, &hpNumber{Value: float64(1), Type: lexer.TOKEN_INT})
+		if err != nil {
+			return res.failure(err)
+		}
+		newContext.Table.Symbols["1!!RecursionLimit"] = newVal
 	}
 	res.Register(funcVal.checkAndPopulateArgs(argVals, newContext))
 	if res.ShouldReturn() {
@@ -486,6 +518,9 @@ func (inter *Interpreter) visitCallNode(node parser.CallNode, context Context) R
 	retValue := res.Register(inter.Visit(funcVal.BodyNode, newContext))
 	if res.ShouldReturn() && res.FuncReturnValue == nil {
 		return res
+	}
+	if retValue == nil {
+		retValue = res.FuncReturnValue
 	}
 
 	return res.success(retValue)
