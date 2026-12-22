@@ -193,10 +193,6 @@ func (inter *Interpreter) visitBinOpertaionNode(node parser.BinOpertaionNode, co
 		return res
 	}
 
-	if node.Operation.Type == lexer.TOKEN_PLUS {
-		fmt.Println("hola amigo!")
-	}
-
 	right := res.Register(inter.Visit(node.RightNode, context))
 	if res.ShouldReturn() {
 		return res
