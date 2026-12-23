@@ -1,11 +1,17 @@
 package interpreter
 
 import (
+	"errors"
+	"reflect"
 	"testing"
 	"time"
 
+	"github.com/Ali-Al-Hadi-Al-Husseini/Hope-Language/hope-go/src/LangErr"
+	position "github.com/Ali-Al-Hadi-Al-Husseini/Hope-Language/hope-go/src/Position"
 	"github.com/Ali-Al-Hadi-Al-Husseini/Hope-Language/hope-go/src/lexer"
 	"github.com/Ali-Al-Hadi-Al-Husseini/Hope-Language/hope-go/src/parser"
+	"github.com/google/go-cmp/cmp"
+	"github.com/google/go-cmp/cmp/cmpopts"
 )
 
 const (
@@ -67,59 +73,59 @@ func simpleFuzzRunner(t *testing.T, code string) {
 	inter1.Visit(ast1.Node, inter1.GlobalContext)
 }
 
-// func fuzzRunner(t *testing.T, code string) {
-// 	if shouldSkipFuzzInput(code) {
-// 		return
-// 	}
-// 	t.Logf("fuzz input: %q", code)
-// 	lex1 := lexer.CreateLexer("test.hope", code)
-// 	tokens1, err1 := lex1.Tokenize()
+func fuzzRunner(t *testing.T, code string) {
+	if shouldSkipFuzzInput(code) {
+		return
+	}
+	t.Logf("fuzz input: %q", code)
+	lex1 := lexer.CreateLexer("test.hope", code)
+	tokens1, err1 := lex1.Tokenize()
 
-// 	if err1 != nil {
-// 		return
+	if err1 != nil {
+		return
 
-// 	}
-// 	par1 := parser.CreateParser(tokens1)
-// 	ast1 := par1.Parse()
+	}
+	par1 := parser.CreateParser(tokens1)
+	ast1 := par1.Parse()
 
-// 	if ast1.Err != nil {
-// 		return
-// 	}
+	if ast1.Err != nil {
+		return
+	}
 
-// 	inter1 := CreateInterPreter()
-// 	inter1.SetLoopLimit(10000)
-// 	inter1.SetRecursionLimit(1000)
-// 	res1 := inter1.Visit(ast1.Node, inter1.GlobalContext)
+	inter1 := CreateInterPreter()
+	inter1.SetLoopLimit(10000)
+	inter1.SetRecursionLimit(1000)
+	res1 := inter1.Visit(ast1.Node, inter1.GlobalContext)
 
-// 	inter2 := CreateInterPreter()
-// 	inter2.SetLoopLimit(10000)
-// 	inter2.SetRecursionLimit(1000)
+	inter2 := CreateInterPreter()
+	inter2.SetLoopLimit(10000)
+	inter2.SetRecursionLimit(1000)
 
-// 	res2 := inter2.Visit(ast1.Node, inter2.GlobalContext)
+	res2 := inter2.Visit(ast1.Node, inter2.GlobalContext)
 
-// 	if (res1.Err == nil) != (res2.Err == nil) {
-// 		t.Fatalf("non-deterministic Interpreter error presence for %q: first=%v, second=%v", code, res1.Err, res2.Err)
-// 	}
-// 	var targetInterErr1 *LangErr.LangError
-// 	var targetInterErr2 *LangErr.LangError
+	if (res1.Err == nil) != (res2.Err == nil) {
+		t.Fatalf("non-deterministic Interpreter error presence for %q: first=%v, second=%v", code, res1.Err, res2.Err)
+	}
+	var targetInterErr1 *LangErr.LangError
+	var targetInterErr2 *LangErr.LangError
 
-// 	if errors.As(res1.Err, &targetInterErr1) && errors.As(res2.Err, &targetInterErr2) {
-// 		if !reflect.DeepEqual(targetInterErr1, targetInterErr2) {
-// 			t.Fatalf("non-deterministic Interpreter error message for %q: first=%q, second=%q", code, targetInterErr1.String(), targetInterErr2.String())
-// 		}
-// 		res1.Err = targetInterErr1
-// 		res2.Err = targetInterErr2
-// 		return
-// 	}
-// 	// opts := []cmp.Option{
-// 	// 	cmpopts.IgnoreFields(position.Position{}, "File"),
-// 	// 	cmpopts.EquateErrors(),
-// 	// 	cmpopts.EquateNaNs(),
-// 	// }
-// 	// if compareValues(res1.Values, res2.Values) {
-// 	// 	t.Fatalf("non-deterministic Interpreter  result for ")
-// 	// }
-// }
+	if errors.As(res1.Err, &targetInterErr1) && errors.As(res2.Err, &targetInterErr2) {
+		if !reflect.DeepEqual(targetInterErr1, targetInterErr2) {
+			t.Fatalf("non-deterministic Interpreter error message for %q: first=%q, second=%q", code, targetInterErr1.String(), targetInterErr2.String())
+		}
+		res1.Err = targetInterErr1
+		res2.Err = targetInterErr2
+		return
+	}
+	opts := []cmp.Option{
+		cmpopts.IgnoreFields(position.Position{}, "File"),
+		cmpopts.EquateErrors(),
+		cmpopts.EquateNaNs(),
+	}
+	if !cmp.Equal(res1.Values, res2.Values, opts...) {
+		t.Fatalf("non-deterministic Interpreter  result for ")
+	}
+}
 
 // needs "time" in your imports
 func timedRunner(t *testing.T, code string) {
@@ -130,7 +136,7 @@ func timedRunner(t *testing.T, code string) {
 	done := make(chan any, 1)
 	go func() {
 		defer func() { done <- recover() }()
-		simpleFuzzRunner(t, code)
+		fuzzRunner(t, code)
 	}()
 
 	select {
@@ -138,7 +144,7 @@ func timedRunner(t *testing.T, code string) {
 		if p != nil {
 			panic(p) // keep real crashes visible
 		}
-	case <-time.After(1000 * time.Millisecond):
+	case <-time.After(3000 * time.Millisecond):
 		t.Skip("too slow")
 	}
 }
