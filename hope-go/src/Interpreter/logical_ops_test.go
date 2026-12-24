@@ -33,6 +33,8 @@ var logicalCases = []testCase{
 	{"(not 2 > 1 & 2 > 1) | not 2 > 1 or 22 > 17", []string{"BOOL:true"}, nil},
 	{"7 >= -7", []string{"BOOL:true"}, nil},
 	{"7 > -7", []string{"BOOL:true"}, nil},
+	{"7 != -7", []string{"BOOL:true"}, nil},
+	{"7 == -7", []string{"BOOL:false"}, nil},
 
 	{"-1 >= -1 ", []string{"BOOL:true"}, nil},
 	{"not 2 > 1  ", []string{"BOOL:false"}, nil},

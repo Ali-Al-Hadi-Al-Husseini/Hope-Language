@@ -30,6 +30,12 @@ var loopCases = []testCase{
 	            <<
 	            counter
 	            `, []string{"INTEGER:0", "<nil>", "INTEGER:8"}, nil},
+	{`let counter = 0
+	            for i = 0 -> 10 skip 2 >>
+	                counter += 1
+	            <<
+	            counter
+	            `, []string{"INTEGER:0", "<nil>", "INTEGER:5"}, nil},
 	{`let i=0
 	            while i < 5 >>
 	                i = 1 + i
