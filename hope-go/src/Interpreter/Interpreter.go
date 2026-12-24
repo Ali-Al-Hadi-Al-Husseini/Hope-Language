@@ -465,11 +465,6 @@ func (inter *Interpreter) visitCallNode(node parser.CallNode, context Context) R
 	if res.ShouldReturn() {
 		return res
 	}
-	funcVal, isFunc := callValue.(*hpFunction)
-	if !isFunc {
-		return res.failure(&LangErr.LangError{Name: "RunTimeError", Details: "Non Function objects are not Callable"})
-
-	}
 	varAccs, ok := node.NodeToCall.(*parser.VarAccessNode)
 	var funcName string
 	if ok && varAccs.Token.Value != "" {
@@ -479,6 +474,20 @@ func (inter *Interpreter) visitCallNode(node parser.CallNode, context Context) R
 	argVals := make([]Val, len(node.ArgNodes))
 	for i, valNode := range node.ArgNodes {
 		argVals[i] = res.Register(inter.Visit(valNode, context))
+	}
+	var funcVal hpFunction
+
+	switch value := callValue.(type) {
+	case *hpFunction:
+		funcVal = *value
+
+	case *builtInFunc:
+		value.Execute(argVals, context)
+		return res
+
+	default:
+		return res.failure(&LangErr.LangError{Name: "RunTimeError", Details: "Non Function objects are not Callable"})
+
 	}
 	newContext := Context{
 		Display: fmt.Sprintf("func:%s", funcName),
