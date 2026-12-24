@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"maps"
 	"strconv"
+	"strings"
 
 	"github.com/Ali-Al-Hadi-Al-Husseini/Hope-Language/hope-go/src/LangErr"
 	"github.com/Ali-Al-Hadi-Al-Husseini/Hope-Language/hope-go/src/lexer"
@@ -11,11 +12,13 @@ import (
 )
 
 var GlobalConsts = map[string]Val{
-	"true":  &hpNumber{Value: 1, Type: "BOOL"},
-	"True":  &hpNumber{Value: 1, Type: "BOOL"},
-	"False": &hpNumber{Value: 0, Type: "BOOL"},
-	"false": &hpNumber{Value: 0, Type: "BOOL"},
-	"null":  &hpNumber{Value: 0, Type: "NULL"},
+	"true":    &hpNumber{Value: 1, Type: "BOOL"},
+	"True":    &hpNumber{Value: 1, Type: "BOOL"},
+	"False":   &hpNumber{Value: 0, Type: "BOOL"},
+	"false":   &hpNumber{Value: 0, Type: "BOOL"},
+	"null":    &hpNumber{Value: 0, Type: "NULL"},
+	"print":   &builtInFunc{hpFunction: hpFunction{Name: "print"}, Execute: excutePrint},
+	"println": &builtInFunc{hpFunction: hpFunction{Name: "print"}, Execute: excutePrintln},
 }
 
 func CreateInterPreter() Interpreter {
@@ -571,4 +574,24 @@ func performBinOp(token lexer.Token, left Val, right Val) (Val, error) {
 
 	}
 	return val, err
+}
+func excutePrint(args []Val, context Context) {
+	for _, arg := range args {
+		_, rawVal, found := strings.Cut(arg.string(), ":")
+		if !found {
+			fmt.Println("No colon found:", arg.string())
+			return
+		}
+		fmt.Print(rawVal)
+	}
+}
+func excutePrintln(args []Val, context Context) {
+	for _, arg := range args {
+		_, rawVal, found := strings.Cut(arg.string(), ":")
+		if !found {
+			fmt.Println("No colon found:", arg.string())
+			return
+		}
+		fmt.Println(rawVal)
+	}
 }
