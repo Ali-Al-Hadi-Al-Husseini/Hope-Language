@@ -34,7 +34,7 @@ func (par *Parser) peekNext() lexer.Token {
 	return par.Tokens[len(par.Tokens)-1]
 }
 
-func (par *Parser) RegisterAdvancement(res ParserResult) {
+func (par *Parser) RegisterAdvancement(res *ParserResult) {
 	res.RegisterAdvancement()
 	par.advance()
 }
@@ -67,7 +67,7 @@ func (par *Parser) GetStatments() ParserResult {
 	startPos := par.currToken.Pos
 
 	for par.currToken.Type == lexer.TOKEN_NEWLINE {
-		par.RegisterAdvancement(res)
+		par.RegisterAdvancement(&res)
 	}
 
 	statement := res.Register(par.statement())
@@ -80,7 +80,7 @@ func (par *Parser) GetStatments() ParserResult {
 	for true {
 		newLineCount := 0
 		for par.currToken.Type == lexer.TOKEN_NEWLINE {
-			par.RegisterAdvancement(res)
+			par.RegisterAdvancement(&res)
 			newLineCount += 1
 		}
 
@@ -91,6 +91,7 @@ func (par *Parser) GetStatments() ParserResult {
 		if !moreStatements {
 			break
 		}
+		res.advanceCount = 0
 		statement, err := res.TryRegister(par.statement())
 		if err != nil {
 			statement = nil
@@ -117,7 +118,8 @@ func (par *Parser) statement() ParserResult {
 	startPos := par.currToken.Pos
 
 	if par.currToken.Matches(lexer.TOKEN_KEYWORD, "return") {
-		par.RegisterAdvancement(res)
+		par.RegisterAdvancement(&res)
+		res.reverseCount = 0
 		expr, err := res.TryRegister(par.Expression())
 		if err != nil {
 			par.reverse(res.reverseCount)
@@ -128,14 +130,14 @@ func (par *Parser) statement() ParserResult {
 		})
 	}
 	if par.currToken.Matches(lexer.TOKEN_KEYWORD, "continue") {
-		par.RegisterAdvancement(res)
+		par.RegisterAdvancement(&res)
 
 		return *res.Succses(&ContinueNode{
 			BaseNode: BaseNode{StartPos: &startPos, EndPos: &par.currToken.EndPos},
 		})
 	}
 	if par.currToken.Matches(lexer.TOKEN_KEYWORD, "break") {
-		par.RegisterAdvancement(res)
+		par.RegisterAdvancement(&res)
 
 		return *res.Succses(&BreakNode{
 			BaseNode: BaseNode{StartPos: &startPos, EndPos: &par.currToken.EndPos},
@@ -159,11 +161,11 @@ func (par *Parser) Expression() ParserResult {
 	res := ParserResult{}
 
 	for par.currToken.Type == lexer.TOKEN_NEWLINE {
-		par.RegisterAdvancement(res)
+		par.RegisterAdvancement(&res)
 	}
 
 	if par.currToken.Matches(lexer.TOKEN_KEYWORD, "let") {
-		par.RegisterAdvancement(res)
+		par.RegisterAdvancement(&res)
 
 		if par.currToken.Type != lexer.TOKEN_IDENTIFIER {
 			return *res.Failure(&LangErr.LangError{
@@ -173,7 +175,7 @@ func (par *Parser) Expression() ParserResult {
 		}
 
 		varName := par.currToken
-		par.RegisterAdvancement(res)
+		par.RegisterAdvancement(&res)
 
 		if par.currToken.Type != lexer.TOKEN_EQ {
 			return *res.Failure(&LangErr.LangError{
@@ -184,7 +186,7 @@ func (par *Parser) Expression() ParserResult {
 			})
 		}
 
-		par.RegisterAdvancement(res)
+		par.RegisterAdvancement(&res)
 		expr := res.Register(par.Expression())
 
 		if res.Err != nil {
@@ -233,7 +235,7 @@ func (par *Parser) BinOperation(operationFunc func() ParserResult, operations []
 			break
 		}
 		opToken := par.currToken
-		par.RegisterAdvancement(res)
+		par.RegisterAdvancement(&res)
 		right := res.Register(operationFunc())
 
 		left = &BinOpertaionNode{
@@ -251,7 +253,7 @@ func (par *Parser) ComparisonExpression() ParserResult {
 
 	if par.currToken.Matches(lexer.TOKEN_KEYWORD, "not") {
 		opToken := par.currToken
-		par.RegisterAdvancement(res)
+		par.RegisterAdvancement(&res)
 		node := res.Register((par.ComparisonExpression()))
 		if res.Err != nil {
 			return res
@@ -283,7 +285,7 @@ func (par *Parser) Factor() ParserResult {
 	token := par.currToken
 
 	if par.currToken.Type == lexer.TOKEN_PLUS || par.currToken.Type == lexer.TOKEN_MINUS || par.currToken.Type == lexer.TOKEN_NOT {
-		par.RegisterAdvancement(res)
+		par.RegisterAdvancement(&res)
 		factor := res.Register(par.Factor())
 		if res.Err != nil {
 			return res
@@ -312,7 +314,7 @@ func (par *Parser) Power() ParserResult {
 	if par.currToken.Type == lexer.TOKEN_POW {
 
 		opToken := par.currToken
-		par.RegisterAdvancement(res)
+		par.RegisterAdvancement(&res)
 		right := res.Register(par.Factor())
 
 		left = &BinOpertaionNode{
@@ -332,14 +334,14 @@ func (par *Parser) Most() ParserResult {
 
 	switch token.Type {
 	case lexer.TOKEN_FLOAT, lexer.TOKEN_INT:
-		par.RegisterAdvancement(res)
+		par.RegisterAdvancement(&res)
 		return *res.Succses(&NumberNode{BaseNode: BaseNode{
 			Name:  "NumberNode",
 			Token: &token},
 		})
 
 	case lexer.TOKEN_STRING:
-		par.RegisterAdvancement(res)
+		par.RegisterAdvancement(&res)
 		return *res.Succses(&StringNode{
 			BaseNode: BaseNode{
 				Name:  "StringNode",
@@ -353,14 +355,14 @@ func (par *Parser) Most() ParserResult {
 		return *res.Succses(expr)
 
 	case lexer.TOKEN_LPAREN:
-		par.RegisterAdvancement(res)
+		par.RegisterAdvancement(&res)
 		expr := res.Register(par.Expression())
 		if res.Err != nil {
 			return res
 		}
 
 		if par.currToken.Type == lexer.TOKEN_RPARENT {
-			par.RegisterAdvancement(res)
+			par.RegisterAdvancement(&res)
 			return *res.Succses(expr)
 		} else {
 			return *res.Failure(&LangErr.LangError{
@@ -372,7 +374,7 @@ func (par *Parser) Most() ParserResult {
 		}
 
 	case lexer.TOKEN_IDENTIFIER:
-		par.RegisterAdvancement(res)
+		par.RegisterAdvancement(&res)
 		identifierTok := token
 		identifier := token.Value
 
@@ -381,8 +383,8 @@ func (par *Parser) Most() ParserResult {
 			opTok := par.currToken
 
 			if par.peekNext().Type == lexer.TOKEN_EQ {
-				par.RegisterAdvancement(res)
-				par.RegisterAdvancement(res)
+				par.RegisterAdvancement(&res)
+				par.RegisterAdvancement(&res)
 				newValue := res.Register(par.Expression())
 				if res.Err != nil {
 					return res
@@ -396,7 +398,7 @@ func (par *Parser) Most() ParserResult {
 			}
 
 		case lexer.TOKEN_EQ:
-			par.RegisterAdvancement(res)
+			par.RegisterAdvancement(&res)
 
 			newValue := res.Register(par.Expression())
 			if res.Err != nil {
@@ -407,11 +409,11 @@ func (par *Parser) Most() ParserResult {
 				ValueNode: newValue,
 			})
 		case lexer.TOKEN_LSQUARE:
-			par.RegisterAdvancement(res)
+			par.RegisterAdvancement(&res)
 
 			if par.currToken.Type == lexer.TOKEN_INT || par.currToken.Type == lexer.TOKEN_IDENTIFIER {
 				index := par.currToken
-				par.RegisterAdvancement(res)
+				par.RegisterAdvancement(&res)
 
 				if par.currToken.Type != lexer.TOKEN_RSQUARE {
 					return *res.Failure(&LangErr.LangError{
@@ -423,7 +425,7 @@ func (par *Parser) Most() ParserResult {
 				}
 
 				endPos := par.currToken.EndPos
-				par.RegisterAdvancement(res)
+				par.RegisterAdvancement(&res)
 				return *res.Succses(&ListAcssesNode{
 					Ident: identifier,
 					Index: index.Value,
@@ -495,11 +497,11 @@ func (par *Parser) Call() ParserResult {
 	}
 
 	if par.currToken.Type == lexer.TOKEN_LPAREN {
-		par.RegisterAdvancement(res)
+		par.RegisterAdvancement(&res)
 		var arguments []Node
 
 		if par.currToken.Type == lexer.TOKEN_RPARENT {
-			par.RegisterAdvancement(res)
+			par.RegisterAdvancement(&res)
 		} else {
 			arguments = append(arguments, res.Register(par.Expression()))
 			if res.Err != nil {
@@ -507,7 +509,7 @@ func (par *Parser) Call() ParserResult {
 			}
 
 			for par.currToken.Type == lexer.TOKEN_COMMA {
-				par.RegisterAdvancement(res)
+				par.RegisterAdvancement(&res)
 				arguments = append(arguments, res.Register(par.Expression()))
 				if res.Err != nil {
 					return res
@@ -522,7 +524,7 @@ func (par *Parser) Call() ParserResult {
 					EndPos:   &par.currToken.Pos,
 				})
 			}
-			par.RegisterAdvancement(res)
+			par.RegisterAdvancement(&res)
 			return *res.Succses(&CallNode{
 				NodeToCall: most,
 				ArgNodes:   arguments,
@@ -546,7 +548,7 @@ func (par *Parser) IfElifMaker(keyword string) ParserResult {
 	// 		EndPos:   &par.currToken.EndPos,
 	// 	})
 	// }
-	par.RegisterAdvancement(res)
+	par.RegisterAdvancement(&res)
 	condToken := par.currToken
 	condition := res.Register(par.Expression())
 	if par.currToken.Type != lexer.TOKEN_START {
@@ -557,10 +559,10 @@ func (par *Parser) IfElifMaker(keyword string) ParserResult {
 			EndPos:   &par.currToken.EndPos,
 		})
 	}
-	par.RegisterAdvancement(res)
+	par.RegisterAdvancement(&res)
 
 	if par.currToken.Type == lexer.TOKEN_NEWLINE {
-		par.RegisterAdvancement(res)
+		par.RegisterAdvancement(&res)
 
 		statments := res.Register(par.GetStatments())
 		if res.Err != nil {
@@ -576,7 +578,7 @@ func (par *Parser) IfElifMaker(keyword string) ParserResult {
 			},
 		})
 		if par.currToken.Type == lexer.TOKEN_END {
-			par.RegisterAdvancement(res)
+			par.RegisterAdvancement(&res)
 		} else {
 			new_cases, ok := res.Register(par.ElifElseExpression()).(*ControlFlow)
 			if res.Err != nil || !ok {
@@ -624,7 +626,7 @@ func (par *Parser) ElseExpression() ParserResult {
 	var cntrl ControlFlow
 
 	if par.currToken.Matches(lexer.TOKEN_KEYWORD, "else") {
-		par.RegisterAdvancement(res)
+		par.RegisterAdvancement(&res)
 
 		if par.currToken.Type != lexer.TOKEN_START {
 			return *res.Failure(&LangErr.LangError{
@@ -634,15 +636,15 @@ func (par *Parser) ElseExpression() ParserResult {
 				EndPos:   &par.currToken.EndPos,
 			})
 		}
-		par.RegisterAdvancement(res)
+		par.RegisterAdvancement(&res)
 
 		if par.currToken.Type == lexer.TOKEN_NEWLINE {
-			par.RegisterAdvancement(res)
+			par.RegisterAdvancement(&res)
 			stmts := res.Register(par.GetStatments())
 			cntrl.ElseCase = &Case{ShouldReturnNull: false,
 				Stmts: stmts}
 			if par.currToken.Type == lexer.TOKEN_END {
-				par.RegisterAdvancement(res)
+				par.RegisterAdvancement(&res)
 			} else {
 				return *res.Failure(&LangErr.LangError{
 					Name:     "InvalidSyntaxErorr",
@@ -686,12 +688,12 @@ func (par *Parser) ElifElseExpression() ParserResult {
 }
 func (par *Parser) FuncExpression() ParserResult {
 	res := ParserResult{}
-	par.RegisterAdvancement(res)
+	par.RegisterAdvancement(&res)
 	var funcName lexer.Token
 
 	if par.currToken.Type == lexer.TOKEN_IDENTIFIER {
 		funcName = par.currToken
-		par.RegisterAdvancement(res)
+		par.RegisterAdvancement(&res)
 	}
 
 	if par.currToken.Type != lexer.TOKEN_LPAREN {
@@ -702,15 +704,15 @@ func (par *Parser) FuncExpression() ParserResult {
 			EndPos:   &par.currToken.EndPos,
 		})
 	}
-	par.RegisterAdvancement(res)
+	par.RegisterAdvancement(&res)
 
 	var argTokens []lexer.Token
 	if par.currToken.Type == lexer.TOKEN_IDENTIFIER {
 		argTokens = append(argTokens, par.currToken)
-		par.RegisterAdvancement(res)
+		par.RegisterAdvancement(&res)
 
 		for par.currToken.Type == lexer.TOKEN_COMMA {
-			par.RegisterAdvancement(res)
+			par.RegisterAdvancement(&res)
 
 			if par.currToken.Type != lexer.TOKEN_IDENTIFIER {
 				return *res.Failure(&LangErr.LangError{
@@ -722,7 +724,7 @@ func (par *Parser) FuncExpression() ParserResult {
 			}
 
 			argTokens = append(argTokens, par.currToken)
-			par.RegisterAdvancement(res)
+			par.RegisterAdvancement(&res)
 		}
 		if par.currToken.Type != lexer.TOKEN_RPARENT {
 			return *res.Failure(&LangErr.LangError{
@@ -742,7 +744,7 @@ func (par *Parser) FuncExpression() ParserResult {
 			})
 		}
 	}
-	par.RegisterAdvancement(res)
+	par.RegisterAdvancement(&res)
 
 	if par.currToken.Type != lexer.TOKEN_START {
 		return *res.Failure(&LangErr.LangError{
@@ -752,7 +754,7 @@ func (par *Parser) FuncExpression() ParserResult {
 			EndPos:   &par.currToken.EndPos,
 		})
 	}
-	par.RegisterAdvancement(res)
+	par.RegisterAdvancement(&res)
 	var body Node
 
 	if par.currToken.Type != lexer.TOKEN_NEWLINE {
@@ -768,10 +770,10 @@ func (par *Parser) FuncExpression() ParserResult {
 			ShouldReturnNull: true,
 		})
 	}
-	par.RegisterAdvancement(res)
+	par.RegisterAdvancement(&res)
 
 	for par.currToken.Type == lexer.TOKEN_NEWLINE {
-		par.RegisterAdvancement(res)
+		par.RegisterAdvancement(&res)
 	}
 
 	body = res.Register(par.GetStatments())
@@ -787,7 +789,7 @@ func (par *Parser) FuncExpression() ParserResult {
 			EndPos:   &par.currToken.EndPos,
 		})
 	}
-	par.RegisterAdvancement(res)
+	par.RegisterAdvancement(&res)
 	return *res.Succses(&FuncDefNode{
 		ArgNameTokens:    argTokens,
 		VarNameToken:     funcName,
@@ -799,12 +801,12 @@ func (par *Parser) FuncExpression() ParserResult {
 
 //	func (par *Parser) ListCallExpression() ParserResult {
 //		res := ParserResult{}
-//		par.RegisterAdvancement(res)
+//		par.RegisterAdvancement(&res)
 //		return res
 //	}
 func (par *Parser) ForExpression() ParserResult {
 	res := ParserResult{}
-	par.RegisterAdvancement(res)
+	par.RegisterAdvancement(&res)
 
 	if par.currToken.Type != lexer.TOKEN_IDENTIFIER {
 		return *res.Failure(&LangErr.LangError{
@@ -816,7 +818,7 @@ func (par *Parser) ForExpression() ParserResult {
 	}
 	pointerTok := par.currToken
 	PointerName := StringNode{BaseNode: BaseNode{Token: &pointerTok, StartPos: &pointerTok.Pos, EndPos: &pointerTok.EndPos}}
-	par.RegisterAdvancement(res)
+	par.RegisterAdvancement(&res)
 
 	if par.currToken.Type != lexer.TOKEN_EQ {
 		return *res.Failure(&LangErr.LangError{
@@ -827,7 +829,7 @@ func (par *Parser) ForExpression() ParserResult {
 		})
 	}
 
-	par.RegisterAdvancement(res)
+	par.RegisterAdvancement(&res)
 	startingPointer := res.Register(par.Expression())
 	if res.Err != nil {
 		return res
@@ -841,7 +843,7 @@ func (par *Parser) ForExpression() ParserResult {
 			Details:  fmt.Sprintf("Expected '->' found %s '%s'", par.currToken.Type, par.currToken.Value),
 		})
 	}
-	par.RegisterAdvancement(res)
+	par.RegisterAdvancement(&res)
 
 	endPointer := res.Register(par.Expression())
 	if res.Err != nil {
@@ -850,7 +852,7 @@ func (par *Parser) ForExpression() ParserResult {
 	var skipVal Node
 
 	if par.currToken.Matches(lexer.TOKEN_KEYWORD, "skip") {
-		par.RegisterAdvancement(res)
+		par.RegisterAdvancement(&res)
 		skipVal = res.Register(par.Expression())
 
 		if res.Err != nil {
@@ -865,9 +867,9 @@ func (par *Parser) ForExpression() ParserResult {
 			Details:  fmt.Sprintf("Expected '>>' found %s '%s' ", par.currToken.Type, par.currToken.Value),
 		})
 	}
-	par.RegisterAdvancement(res)
+	par.RegisterAdvancement(&res)
 	if par.currToken.Type == lexer.TOKEN_NEWLINE {
-		par.RegisterAdvancement(res)
+		par.RegisterAdvancement(&res)
 
 		bodyContent := res.Register(par.GetStatments())
 		if res.Err != nil {
@@ -881,7 +883,7 @@ func (par *Parser) ForExpression() ParserResult {
 				Details:  fmt.Sprintf("Expected '<<' found %s '%s' ", par.currToken.Type, par.currToken.Value),
 			})
 		}
-		par.RegisterAdvancement(res)
+		par.RegisterAdvancement(&res)
 		return *res.Succses(&ForNode{
 			VarNameNode:      &PointerName,
 			StartValueNode:   startingPointer,
@@ -909,7 +911,7 @@ func (par *Parser) ForExpression() ParserResult {
 func (par *Parser) WhileExpression() ParserResult {
 	res := ParserResult{}
 
-	par.RegisterAdvancement(res)
+	par.RegisterAdvancement(&res)
 	conditon := res.Register(par.Expression())
 	if res.Err != nil {
 		return res
@@ -923,7 +925,7 @@ func (par *Parser) WhileExpression() ParserResult {
 			EndPos:   &par.currToken.EndPos,
 		})
 	}
-	par.RegisterAdvancement(res)
+	par.RegisterAdvancement(&res)
 	if par.currToken.Type == lexer.TOKEN_NEWLINE {
 		bodyContent := res.Register(par.GetStatments())
 		if res.Err != nil {
@@ -937,7 +939,7 @@ func (par *Parser) WhileExpression() ParserResult {
 				EndPos:   &par.currToken.EndPos,
 			})
 		}
-		par.RegisterAdvancement(res)
+		par.RegisterAdvancement(&res)
 
 		return *res.Succses(&WhileNode{
 			ConditionNode:    conditon,
@@ -962,9 +964,9 @@ func (par *Parser) ListExpression() ParserResult {
 	var elements []Node
 	start := par.currToken.Pos
 
-	par.RegisterAdvancement(res)
+	par.RegisterAdvancement(&res)
 	if par.currToken.Type == lexer.TOKEN_RSQUARE {
-		par.RegisterAdvancement(res)
+		par.RegisterAdvancement(&res)
 
 	} else {
 		elements = append(elements, res.Register(par.Expression()))
@@ -978,7 +980,7 @@ func (par *Parser) ListExpression() ParserResult {
 		}
 
 		for par.currToken.Type == lexer.TOKEN_COMMA {
-			par.RegisterAdvancement(res)
+			par.RegisterAdvancement(&res)
 			elements = append(elements, res.Register(par.Expression()))
 			if res.Err != nil {
 				return res
@@ -993,7 +995,7 @@ func (par *Parser) ListExpression() ParserResult {
 				EndPos:   &par.currToken.EndPos,
 			})
 		}
-		par.RegisterAdvancement(res)
+		par.RegisterAdvancement(&res)
 	}
 
 	return *res.Succses(&ListNode{
