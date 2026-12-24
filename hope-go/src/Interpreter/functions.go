@@ -89,4 +89,10 @@ func (fun *hpFunction) string() string {
 }
 
 type builtInFunc struct {
+	Execute func(args []Val, context Context)
+	hpFunction
+}
+
+func (fun *builtInFunc) Copy() Val {
+	return fun
 }
