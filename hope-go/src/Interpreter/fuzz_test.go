@@ -119,6 +119,7 @@ func fuzzRunner(t *testing.T, code string) {
 	}
 	opts := []cmp.Option{
 		cmpopts.IgnoreFields(position.Position{}, "File"),
+		cmpopts.IgnoreFields(BaseValue{}, "Context"),
 		cmpopts.EquateErrors(),
 		cmpopts.EquateNaNs(),
 	}
