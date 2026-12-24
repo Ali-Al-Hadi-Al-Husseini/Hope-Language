@@ -5,6 +5,10 @@ import (
 	"fmt"
 	"os"
 	"unicode/utf8"
+
+	interpreter "github.com/Ali-Al-Hadi-Al-Husseini/Hope-Language/hope-go/src/Interpreter"
+	"github.com/Ali-Al-Hadi-Al-Husseini/Hope-Language/hope-go/src/lexer"
+	"github.com/Ali-Al-Hadi-Al-Husseini/Hope-Language/hope-go/src/parser"
 )
 
 func main() {
@@ -24,5 +28,26 @@ func main() {
 	if !utf8.Valid(data) {
 		fmt.Fprintln(os.Stderr, "Warning: file contains invalid UTF-8 sequences")
 	}
+	code := string(data)
 
+	tokenizer := lexer.CreateLexer(fileName, code)
+	tokens, err := tokenizer.Tokenize()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "%v\n", err)
+		os.Exit(1)
+	}
+
+	parser := parser.CreateParser(tokens)
+	ast := parser.Parse()
+	if ast.Err != nil {
+		fmt.Fprintf(os.Stderr, "%v\n", ast.Err)
+		os.Exit(1)
+	}
+
+	interp := interpreter.CreateInterPreter()
+	result := interp.Visit(ast.Node, interp.GlobalContext)
+	if result.Err != nil {
+		fmt.Fprintf(os.Stderr, "%v\n", ast.Err)
+		os.Exit(1)
+	}
 }
