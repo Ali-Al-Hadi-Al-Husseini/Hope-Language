@@ -17,6 +17,7 @@ type testCase struct {
 }
 
 func runner(Case testCase, t *testing.T) {
+	t.Parallel()
 	lexer := lexer.CreateLexer("test.hope", Case.code)
 	tokens, err := lexer.Tokenize()
 	if err != nil {

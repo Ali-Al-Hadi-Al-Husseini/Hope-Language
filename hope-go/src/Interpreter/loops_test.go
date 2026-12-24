@@ -42,12 +42,32 @@ var loopCases = []testCase{
 	            <<
 	            i == 4
 	            `, []string{"INTEGER:0", "<nil>", "BOOL:false"}, nil},
+
+	{`let counter = 0
+	            for i = 0 -> 10 skip "a" >>
+	                counter += 1
+	            <<
+	            counter
+	            `, []string{}, &LangErr.LangError{Name: "RuntimeError", Details: "Can only use interger as for-loop skip value"}},
+	{`let counter = 0
+	            for i = 'a' -> 10 skip 2 >>
+	                counter += 1
+	            <<
+	            counter
+	            `, []string{}, &LangErr.LangError{Name: "RuntimeError", Details: "Can only use interger as for-loop starting index"}},
+	{`let i=0
+	            while a + 1 >>
+	                i = 1 + i
+	            <<
+	            i == 4
+	            `, []string{}, &LangErr.LangError{Name: "RunTimeError", Details: "Expected Bool conditon Found "}},
 }
 
 func TestLoops(t *testing.T) {
 	for i, Case := range loopCases {
 		name := fmt.Sprintf("case_%02d", i)
 		t.Run(name, func(t *testing.T) {
+
 			runner(Case, t)
 		})
 	}
