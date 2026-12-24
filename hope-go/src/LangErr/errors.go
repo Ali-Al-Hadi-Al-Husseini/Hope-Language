@@ -11,6 +11,7 @@ type LangError struct {
 	EndPos   *position.Position
 }
 
+// todo add position in interepreter
 func (err *LangError) Error() string {
 	// arrows_string := StringWithArrows(err.StartPos.File.Text, *err.StartPos, *err.EndPos)
 	// result := fmt.Sprintf("%s: %q \n File %s, line %d \n\n%q", err.Name, err.Details, err.StartPos.File.Name, err.StartPos.Line+1, arrows_string)
