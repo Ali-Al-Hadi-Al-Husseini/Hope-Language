@@ -477,6 +477,9 @@ func (inter *Interpreter) visitCallNode(node parser.CallNode, context Context) R
 	argVals := make([]Val, len(node.ArgNodes))
 	for i, valNode := range node.ArgNodes {
 		argVals[i] = res.Register(inter.Visit(valNode, context))
+		if res.Err != nil {
+			return res
+		}
 	}
 	var funcVal hpFunction
 
@@ -535,6 +538,21 @@ func (inter *Interpreter) visitCallNode(node parser.CallNode, context Context) R
 }
 
 func performBinOp(token lexer.Token, left Val, right Val) (Val, error) {
+	if left == nil || right == nil {
+		leftStr := "<nil>"
+		rightStr := "<nil>"
+
+		if left != nil {
+			leftStr = left.string()
+		}
+		if right != nil {
+			rightStr = right.string()
+		}
+		return nil, &LangErr.LangError{
+			Name:    "RunTimeError",
+			Details: fmt.Sprintf("Illegal Operation between %v %v %v", token.Type, leftStr, rightStr),
+		}
+	}
 	var val Val
 	var err error
 
@@ -577,6 +595,10 @@ func performBinOp(token lexer.Token, left Val, right Val) (Val, error) {
 }
 func excutePrint(args []Val, context Context) {
 	for _, arg := range args {
+		if arg == nil {
+			fmt.Print("<nil>")
+			continue
+		}
 		_, rawVal, found := strings.Cut(arg.string(), ":")
 		if !found {
 			fmt.Println("No colon found:", arg.string())
@@ -587,6 +609,10 @@ func excutePrint(args []Val, context Context) {
 }
 func excutePrintln(args []Val, context Context) {
 	for _, arg := range args {
+		if arg == nil {
+			fmt.Println("<nil>")
+			continue
+		}
 		_, rawVal, found := strings.Cut(arg.string(), ":")
 		if !found {
 			fmt.Println("No colon found:", arg.string())
