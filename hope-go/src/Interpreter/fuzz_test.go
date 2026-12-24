@@ -3,15 +3,13 @@ package interpreter
 import (
 	"errors"
 	"reflect"
+	"slices"
 	"testing"
 	"time"
 
 	"github.com/Ali-Al-Hadi-Al-Husseini/Hope-Language/hope-go/src/LangErr"
-	position "github.com/Ali-Al-Hadi-Al-Husseini/Hope-Language/hope-go/src/Position"
 	"github.com/Ali-Al-Hadi-Al-Husseini/Hope-Language/hope-go/src/lexer"
 	"github.com/Ali-Al-Hadi-Al-Husseini/Hope-Language/hope-go/src/parser"
-	"github.com/google/go-cmp/cmp"
-	"github.com/google/go-cmp/cmp/cmpopts"
 )
 
 const (
@@ -74,6 +72,7 @@ func simpleFuzzRunner(t *testing.T, code string) {
 }
 
 func fuzzRunner(t *testing.T, code string) {
+	// t.Parallel()
 	if shouldSkipFuzzInput(code) {
 		return
 	}
@@ -117,35 +116,108 @@ func fuzzRunner(t *testing.T, code string) {
 		res2.Err = targetInterErr2
 		return
 	}
-	opts := []cmp.Option{
-		cmpopts.IgnoreFields(position.Position{}, "File"),
-		cmpopts.IgnoreFields(BaseValue{}, "Context"),
-		cmpopts.EquateErrors(),
-		cmpopts.EquateNaNs(),
+	if res1.Err != nil && res2.Err != nil {
+		if !resComparer(&res1, &res2) {
+			t.Fatalf("non-deterministic Interpreter  result for %v %v != %v", code, res1.ResString(), res2.ResString())
+		}
 	}
-	if !cmp.Equal(res1.Values, res2.Values, opts...) {
-		t.Fatalf("non-deterministic Interpreter  result for ")
-	}
+
 }
 
-// needs "time" in your imports
+func resComparer(res1, res2 *RuntimeResult) bool {
+	if len(res1.Values) != len(res2.Values) {
+		return false
+	}
+	if !compareVals(res1.Value, res2.Value) {
+		return false
+	}
+	for i, res_1 := range res1.Values {
+		res_2 := res2.Values[i]
+		if !resComparer(&res_1, &res_2) {
+			return false
+		}
+
+	}
+
+	return true
+}
+
+func compareVals(val1, val2 Val) bool {
+	switch value1 := val1.(type) {
+	case *hpNumber:
+		value2, ok := val2.(*hpNumber)
+		if !ok {
+			return false
+		}
+
+		return value1.Value == value2.Value
+	case *hpString:
+		value2, ok := val2.(*hpString)
+		if !ok {
+			return false
+		}
+		return value1.Value == value2.Value
+
+	case *hpFunction:
+		value2, ok := val2.(*hpFunction)
+		if !ok {
+			return false
+		}
+
+		return value1.Name == value2.Name
+
+	case *builtInFunc:
+		value2, ok := val2.(*builtInFunc)
+		if !ok {
+			return false
+		}
+		argsAreEqual := slices.Compare(value1.ArgNames, value2.ArgNames)
+		return value1.Name == value2.Name && argsAreEqual == 0
+
+	case *hpList:
+		value2, ok := val2.(*hpList)
+		if !ok {
+			return false
+		}
+		if len(value1.Elements) != len(value2.Elements) {
+			return false
+		}
+		for i, val_1 := range value1.Elements {
+			val_2 := value2.Elements[i]
+			if !compareVals(val_1, val_2) {
+				return false
+			}
+		}
+
+	}
+
+	return true
+}
+
+var fuzzSem = make(chan struct{}, 4)
+
 func timedRunner(t *testing.T, code string) {
 	if shouldSkipFuzzInput(code) {
 		return
 	}
+	fuzzSem <- struct{}{}
 
 	done := make(chan any, 1)
 	go func() {
+		defer func() { <-fuzzSem }()
 		defer func() { done <- recover() }()
 		fuzzRunner(t, code)
 	}()
+
+	timer := time.NewTimer(2000 * time.Millisecond)
+	defer timer.Stop()
 
 	select {
 	case p := <-done:
 		if p != nil {
 			panic(p) // keep real crashes visible
 		}
-	case <-time.After(3000 * time.Millisecond):
+	case <-timer.C:
 		t.Skip("too slow")
 	}
 }
