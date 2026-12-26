@@ -2,6 +2,8 @@ package interpreter
 
 import "fmt"
 
+// Intererpreter result struct that contains errors, result values, and the current value
+// and other flags
 type RuntimeResult struct {
 	Values          []RuntimeResult
 	Value           Val
@@ -11,6 +13,7 @@ type RuntimeResult struct {
 	ShouldBreak     bool
 }
 
+// give a string represention of the results values
 func (res *RuntimeResult) ResString() []string {
 	var resultString []string
 
@@ -36,6 +39,8 @@ func (res *RuntimeResult) ResString() []string {
 	}
 	return resultString
 }
+
+// called when interpreting succeeds and values neededs to be added
 func (res *RuntimeResult) success(val Val) RuntimeResult {
 	res.reset()
 	res.Value = val
@@ -49,6 +54,8 @@ func (res *RuntimeResult) reset() {
 	res.ShouldContinue = false
 	res.ShouldBreak = false
 }
+
+// used to register the a new result  flags and value to current result struct
 func (res *RuntimeResult) Register(new_res RuntimeResult) Val {
 	if new_res.ShouldReturn() {
 		res.Err = new_res.Err
@@ -59,6 +66,8 @@ func (res *RuntimeResult) Register(new_res RuntimeResult) Val {
 	return new_res.Value
 
 }
+
+// used to check if we should return immediatly because of an error, return, break, or return statment
 func (res *RuntimeResult) ShouldReturn() bool {
 	return (res.Err != nil || res.ShouldBreak || res.ShouldContinue || res.FuncReturnValue != nil)
 
@@ -81,6 +90,8 @@ func (res *RuntimeResult) successBreak() RuntimeResult {
 
 	return *res
 }
+
+// used when errore are produce to register erro inside the result struct
 func (res *RuntimeResult) failure(err error) RuntimeResult {
 	res.reset()
 	res.Err = err
