@@ -503,7 +503,7 @@ func (inter *Interpreter) visitCallNode(node parser.CallNode, context Context) R
 		},
 	}
 	if context.Display == newContext.Display {
-		val, ok := context.Table.Symbols["1!!RecursionLimit"]
+		val, ok := context.Table.Get("1!!RecursionLimit")
 
 		if !ok {
 			context.Table.Symbols["1!!RecursionLimit"] = &hpNumber{Value: float64(inter.recursionLimit), Type: lexer.TOKEN_INT}
