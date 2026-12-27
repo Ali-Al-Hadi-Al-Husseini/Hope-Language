@@ -9,47 +9,42 @@ import (
 func StringWithArrows(text string, startPos position.Position, endPos position.Position) string {
 	var result strings.Builder
 
-	// Calculate indices
-	idxStart := lastIndexBefore(text, "\n", startPos.Idx)
-	if idxStart < 0 {
-		idxStart = 0
-	}
-	idxEnd := indexFrom(text, "\n", idxStart+1)
-	if idxEnd < 0 {
-		idxEnd = len(text)
-	}
-
-	// Generate each line
+	// +1 skips the newline itself; also gives 0 when there is none (-1 + 1)
+	lineStart := lastIndexBefore(text, "\n", startPos.Idx) + 1
 	lineCount := endPos.Line - startPos.Line + 1
+
 	for i := 0; i < lineCount; i++ {
-		// Calculate line columns
-		line := text[idxStart:idxEnd]
+		lineEnd := indexFrom(text, "\n", lineStart)
+		if lineEnd < 0 {
+			lineEnd = len(text)
+		}
+		line := text[lineStart:lineEnd]
 
 		colStart := 0
 		if i == 0 {
-			colStart = startPos.Col
+			colStart = clampNonNegative(startPos.Idx - lineStart)
 		}
 
-		colEnd := len(line) - 1
+		colEnd := len(line)
 		if i == lineCount-1 {
-			colEnd = endPos.Col
+			colEnd = endPos.Idx - lineStart
 		}
 
-		// Append to result
-		result.WriteString(line)
+		if i > 0 {
+			result.WriteString("\n")
+		}
+		result.WriteString(strings.ReplaceAll(line, "\t", " "))
 		result.WriteString("\n")
-		result.WriteString(strings.Repeat(" ", clampNonNegative(colStart)))
+		result.WriteString(strings.Repeat(" ", colStart))
 		result.WriteString(strings.Repeat("^", clampNonNegative(colEnd-colStart)))
 
-		// Re-calculate indices
-		idxStart = idxEnd
-		idxEnd = indexFrom(text, "\n", idxStart+1)
-		if idxEnd < 0 {
-			idxEnd = len(text)
+		if lineEnd == len(text) {
+			break
 		}
+		lineStart = lineEnd + 1
 	}
 
-	return strings.ReplaceAll(result.String(), "\t", "")
+	return result.String()
 }
 
 func lastIndexBefore(text, sep string, before int) int {
