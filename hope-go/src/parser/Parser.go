@@ -239,7 +239,9 @@ func (par *Parser) BinOperation(operationFunc func() ParserResult, operations []
 		opToken := par.currToken
 		par.RegisterAdvancement(&res)
 		right := res.Register(operationFunc())
-
+		if res.Err != nil {
+			return res
+		}
 		left = &BinOpertaionNode{
 			LeftNode:  left,
 			RightNode: right,
@@ -321,6 +323,9 @@ func (par *Parser) Power() ParserResult {
 		opToken := par.currToken
 		par.RegisterAdvancement(&res)
 		right := res.Register(par.Factor())
+		if res.Err != nil {
+			return res
+		}
 
 		left = &BinOpertaionNode{
 			LeftNode:  left,
@@ -570,6 +575,9 @@ func (par *Parser) IfElifMaker(keyword string) ParserResult {
 	par.RegisterAdvancement(&res)
 	condToken := par.currToken
 	condition := res.Register(par.Expression())
+	if res.Err != nil {
+		return res
+	}
 	if par.currToken.Type != lexer.TOKEN_START {
 		return *res.Failure(&LangErr.LangError{
 			Name:     "InvalidSyntaxErorr",
@@ -665,6 +673,9 @@ func (par *Parser) ElseExpression(startPos *position.Position) ParserResult {
 		if par.currToken.Type == lexer.TOKEN_NEWLINE {
 			par.RegisterAdvancement(&res)
 			stmts := res.Register(par.GetStatments())
+			if res.Err != nil {
+				return res
+			}
 			cntrl.ElseCase = &Case{ShouldReturnNull: false,
 				Stmts:    stmts,
 				BaseNode: BaseNode{StartPos: startPos, EndPos: stmts.GetEndPos()},
@@ -682,6 +693,9 @@ func (par *Parser) ElseExpression(startPos *position.Position) ParserResult {
 			}
 		} else {
 			stmt := res.Register(par.statement())
+			if res.Err != nil {
+				return res
+			}
 			cntrl.ElseCase = &Case{
 				Stmts:            stmt,
 				ShouldReturnNull: false,
