@@ -449,8 +449,16 @@ func forConditon(curr int64, skip int64, end int64) bool {
 func (inter *Interpreter) visitWhileNode(node parser.WhileNode, context Context) RuntimeResult {
 	res := RuntimeResult{}
 	loopLimit := inter.loopLimit
+	val, ok := context.Table.Get("123LoopLimit")
+	if !ok {
+		context.Table.Set("123LoopLimit", &hpNumber{Value: 0})
+	} else {
+		num, _ := val.(*hpNumber)
+		inter.loopLimit -= int(num.Value)
+	}
 
 	var values []Val
+	counter := 0
 	for {
 		if !inter.infiniteAllowed && loopLimit < 0 {
 			break
@@ -470,6 +478,9 @@ func (inter *Interpreter) visitWhileNode(node parser.WhileNode, context Context)
 
 		currValue := res.Register(inter.Visit(node.BodyNode, context))
 		loopLimit -= 1
+		counter += 1
+		context.Table.Set("123LoopLimit", &hpNumber{Value: float64(counter)})
+
 		if res.ShouldContinue {
 			continue
 		}
