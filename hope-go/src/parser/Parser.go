@@ -195,6 +195,7 @@ func (par *Parser) Expression() ParserResult {
 		return *res.Succses(&VarAssignNode{
 			NameToken: varName,
 			ValueNode: expr,
+			BaseNode:  BaseNode{StartPos: &varName.Pos, EndPos: expr.GetEndPos()},
 		})
 	}
 	node := res.Register(par.BinOperation(par.ComparisonExpression, []string{"and", "or"}))
@@ -242,6 +243,7 @@ func (par *Parser) BinOperation(operationFunc func() ParserResult, operations []
 			LeftNode:  left,
 			RightNode: right,
 			Operation: opToken,
+			BaseNode:  BaseNode{StartPos: left.GetStartPos(), EndPos: right.GetEndPos()},
 		}
 	}
 
@@ -259,8 +261,9 @@ func (par *Parser) ComparisonExpression() ParserResult {
 			return res
 		}
 		return *res.Succses(&UnaryOperationNode{
-			OpToken: opToken,
-			Node:    node,
+			OpToken:  opToken,
+			Node:     node,
+			BaseNode: BaseNode{StartPos: &opToken.Pos, EndPos: node.GetStartPos()},
 		})
 
 	}
@@ -292,8 +295,9 @@ func (par *Parser) Factor() ParserResult {
 		}
 		return *res.Succses(
 			&UnaryOperationNode{
-				OpToken: token,
-				Node:    factor,
+				OpToken:  token,
+				Node:     factor,
+				BaseNode: BaseNode{StartPos: &token.Pos, EndPos: factor.GetStartPos()},
 			})
 	}
 
