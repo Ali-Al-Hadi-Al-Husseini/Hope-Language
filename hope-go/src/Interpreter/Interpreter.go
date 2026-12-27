@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"github.com/Ali-Al-Hadi-Al-Husseini/Hope-Language/hope-go/src/LangErr"
+	position "github.com/Ali-Al-Hadi-Al-Husseini/Hope-Language/hope-go/src/Position"
 	"github.com/Ali-Al-Hadi-Al-Husseini/Hope-Language/hope-go/src/lexer"
 	"github.com/Ali-Al-Hadi-Al-Husseini/Hope-Language/hope-go/src/parser"
 )
@@ -162,7 +163,7 @@ func (inter *Interpreter) visitVarAccessNode(node parser.VarAccessNode, context 
 		})
 	}
 
-	return res.success(Value.Copy())
+	return res.success(Value.Copy(node.GetStartPos(), node.GetEndPos()))
 }
 func (inter *Interpreter) visitVarAssignNode(node parser.VarAssignNode, context Context) RuntimeResult {
 	res := RuntimeResult{}
@@ -239,7 +240,7 @@ func (inter *Interpreter) visitUnaryOperationNode(node parser.UnaryOperationNode
 	var err error
 
 	if node.OpToken.Type == lexer.TOKEN_MINUS {
-		num, err = num.mul(&hpNumber{Value: -1, Type: lexer.TOKEN_INT})
+		num, err = num.mul(&hpNumber{Value: -1, Type: lexer.TOKEN_INT, BaseValue: BaseValue{StartPos: &node.OpToken.Pos, EndPos: &node.OpToken.EndPos}})
 	} else if node.OpToken.Matches(lexer.TOKEN_KEYWORD, "not") {
 		num, err = num.not()
 	}
@@ -329,7 +330,7 @@ func (inter *Interpreter) visitForNode(node parser.ForNode, context Context) Run
 	var skip *hpNumber
 
 	if node.SkipValueNode == nil {
-		skip = &hpNumber{Value: 1, Type: lexer.TOKEN_INT}
+		skip = &hpNumber{Value: 1, Type: lexer.TOKEN_INT, BaseValue: BaseValue{StartPos: node.EndValueNode.GetStartPos(), EndPos: node.EndValueNode.GetEndPos()}}
 	} else {
 		skipVal := res.Register(inter.Visit(node.SkipValueNode, context))
 		if res.ShouldReturn() {
@@ -394,10 +395,10 @@ func (inter *Interpreter) visitForNode(node parser.ForNode, context Context) Run
 		values = append(values, currVal)
 	}
 	if node.ShouldReturnNull {
-		return res.success(&hpNumber{Type: "NULL", Value: 0})
+		return res.success(&hpNumber{Type: "NULL", Value: 0, BaseValue: BaseValue{StartPos: node.StartPos, EndPos: node.EndPos}})
 	}
 
-	return res.success(&hpList{Elements: values})
+	return res.success(&hpList{Elements: values, BaseValue: BaseValue{StartPos: node.StartPos, EndPos: node.EndPos}})
 }
 func forConditon(curr float64, skip float64, end float64) bool {
 	return (skip > 0 && curr < end) || (skip < 0 && curr > end)
@@ -426,6 +427,7 @@ func (inter *Interpreter) visitWhileNode(node parser.WhileNode, context Context)
 		}
 
 		currValue := res.Register(inter.Visit(node.BodyNode, context))
+		loopLimit -= 1
 		if res.ShouldContinue {
 			continue
 		}
@@ -435,13 +437,12 @@ func (inter *Interpreter) visitWhileNode(node parser.WhileNode, context Context)
 		if res.ShouldReturn() {
 			return res
 		}
-		loopLimit -= 1
 
 		values = append(values, currValue)
 
 	}
 	if node.ShouldReturnNull {
-		return res.success(&hpNumber{Type: "NULL"})
+		return res.success(&hpNumber{Type: "NULL", BaseValue: BaseValue{EndPos: node.EndPos, StartPos: node.StartPos}})
 	}
 	return res.success(&hpList{Elements: values, BaseValue: BaseValue{Context: &context, StartPos: node.StartPos, EndPos: node.EndPos}})
 }
@@ -465,6 +466,14 @@ func (inter *Interpreter) VisitIfNode(node parser.IfNode, context Context) Runti
 		if res.ShouldReturn() {
 			return res
 		}
+		if _, ok := cond.(*hpFunction); ok {
+			return res.failure(&LangErr.LangError{
+				Name:     "RunTimeError",
+				Details:  "Function refernce is not a boolean",
+				StartPos: cond.GetStartPos(),
+				EndPos:   cond.GetStartPos(),
+			})
+		}
 		condRes, err := cond.isTrue()
 		if err != nil {
 			return res.failure(err)
@@ -475,7 +484,7 @@ func (inter *Interpreter) VisitIfNode(node parser.IfNode, context Context) Runti
 				return res
 			}
 			if caseNode.ShouldReturnNull {
-				return res.success(&hpNumber{Type: "NULL", Value: 0})
+				return res.success(&hpNumber{Type: "NULL", Value: 0, BaseValue: BaseValue{StartPos: stmtsRes.GetStartPos(), EndPos: stmtsRes.GetEndPos()}})
 			}
 			return res.success(stmtsRes)
 
@@ -499,12 +508,12 @@ func (inter *Interpreter) VisitIfNode(node parser.IfNode, context Context) Runti
 			return res
 		}
 		if caseNode.ShouldReturnNull {
-			return res.success(&hpNumber{Type: "NULL", Value: 0})
+			return res.success(&hpNumber{Type: "NULL", Value: 0, BaseValue: BaseValue{StartPos: elseVal.GetStartPos(), EndPos: elseVal.GetEndPos()}})
 		}
 		return res.success(elseVal)
 	}
 
-	return res.success(&hpNumber{Type: "NULL", Value: 0})
+	return res.success(&hpNumber{Type: "NULL", Value: 0, BaseValue: BaseValue{StartPos: node.GetStartPos(), EndPos: node.GetEndPos()}})
 }
 
 func (inter *Interpreter) visitBreakNode() RuntimeResult {
@@ -526,7 +535,7 @@ func (inter *Interpreter) visitReturnkNode(node parser.ReturnNode, context Conte
 			return res
 		}
 	} else {
-		returnVal = &hpNumber{Type: "NULL", Value: 0}
+		returnVal = &hpNumber{Type: "NULL", Value: 0, BaseValue: BaseValue{StartPos: node.StartPos, EndPos: node.EndPos}}
 	}
 
 	return res.successReturn(returnVal)
@@ -544,6 +553,7 @@ func (inter *Interpreter) visitFuncDefNode(node parser.FuncDefNode, context Cont
 		BodyNode:           node.BodyNode,
 		ArgNames:           ArgNames,
 		Should_return_null: node.ShouldReturnNull,
+		BaseValue:          BaseValue{StartPos: node.StartPos, EndPos: node.EndPos},
 	}
 	if node.VarNameToken.Value != "" {
 		context.Table.Set(node.VarNameToken.Value, &funcVal)
@@ -597,11 +607,12 @@ func (inter *Interpreter) visitCallNode(node parser.CallNode, context Context) R
 			Symbols: make(map[string]Val),
 		},
 	}
+	pos_0 := &position.Position{Idx: 0, Col: 0, Line: 0, File: node.StartPos.File}
 	if context.Display == newContext.Display {
 		val, ok := context.Table.Get("1!!RecursionLimit")
 
 		if !ok {
-			context.Table.Symbols["1!!RecursionLimit"] = &hpNumber{Value: float64(inter.recursionLimit), Type: lexer.TOKEN_INT}
+			context.Table.Symbols["1!!RecursionLimit"] = &hpNumber{Value: float64(inter.recursionLimit), Type: lexer.TOKEN_INT, BaseValue: BaseValue{StartPos: pos_0, EndPos: pos_0}}
 			val = context.Table.Symbols["1!!RecursionLimit"]
 		}
 
@@ -619,7 +630,7 @@ func (inter *Interpreter) visitCallNode(node parser.CallNode, context Context) R
 				StartPos: node.NodeToCall.GetStartPos(),
 				EndPos:   node.NodeToCall.GetEndPos()})
 		}
-		newVal, err := performBinOp(lexer.Token{Type: lexer.TOKEN_MINUS}, val, &hpNumber{Value: float64(1), Type: lexer.TOKEN_INT})
+		newVal, err := performBinOp(lexer.Token{Type: lexer.TOKEN_MINUS}, val, &hpNumber{Value: float64(1), Type: lexer.TOKEN_INT, BaseValue: BaseValue{StartPos: pos_0, EndPos: pos_0}})
 		if err != nil {
 			return res.failure(err)
 		}

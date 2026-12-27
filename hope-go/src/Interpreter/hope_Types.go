@@ -26,7 +26,7 @@ type Val interface {
 	or(other Val) (Val, error)
 	mod(other Val) (Val, error)
 	not() (Val, error)
-	Copy() Val
+	Copy(start, end *position.Position) Val
 	isTrue() (bool, error)
 	GetStartPos() *position.Position
 	GetEndPos() *position.Position
@@ -114,12 +114,13 @@ func (val *BaseValue) IllegalOperation(other Val) *LangErr.LangError {
 	return &LangErr.LangError{
 		Name:     "RunTimeError",
 		Details:  "Illegal Operation",
-		StartPos: val.StartPos,
+		StartPos: other.GetStartPos(),
 		EndPos:   other.GetEndPos(),
 	}
 }
-func (val *BaseValue) Copy() Val {
-	return val
+func (val *BaseValue) Copy(start, end *position.Position) Val {
+	newVal := BaseValue{Context: val.Context, StartPos: start, EndPos: end}
+	return &newVal
 }
 
 // hope string
@@ -175,11 +176,11 @@ func (hps *hpString) length() hpNumber {
 func (hps *hpString) string() string {
 	return "string:" + hps.Value
 }
-func (hps *hpString) Copy() Val {
+func (hps *hpString) Copy(start, end *position.Position) Val {
 	if hps == nil {
 		return nil
 	}
-	return &hpString{Value: hps.Value, BaseValue: hps.BaseValue}
+	return &hpString{Value: hps.Value, BaseValue: BaseValue{Context: hps.BaseValue.Context, StartPos: start, EndPos: end}}
 }
 func (hps *hpString) isTrue() (bool, error) {
 	return hps.Value != "", nil
@@ -422,11 +423,11 @@ func (hps *hpNumber) string() string {
 
 	return resStr
 }
-func (hps *hpNumber) Copy() Val {
+func (hps *hpNumber) Copy(start, end *position.Position) Val {
 	if hps == nil {
 		return nil
 	}
-	return &hpNumber{Value: hps.Value, Type: hps.Type, BaseValue: hps.BaseValue}
+	return &hpNumber{Value: hps.Value, Type: hps.Type, BaseValue: BaseValue{Context: hps.BaseValue.Context, StartPos: start, EndPos: end}}
 }
 
 func (hps *hpNumber) isTrue() (bool, error) {

@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	"github.com/Ali-Al-Hadi-Al-Husseini/Hope-Language/hope-go/src/LangErr"
+	position "github.com/Ali-Al-Hadi-Al-Husseini/Hope-Language/hope-go/src/Position"
 	"github.com/Ali-Al-Hadi-Al-Husseini/Hope-Language/hope-go/src/parser"
 )
 
@@ -66,12 +67,13 @@ func (fun *hpFunction) checkAndPopulateArgs(args []Val, context Context) Runtime
 	return res.success(&hpNumber{Type: "NULL", Value: 0})
 
 }
-func (fun *hpFunction) Copy() Val {
+func (fun *hpFunction) Copy(start, end *position.Position) Val {
 	copied := hpFunction{
 		Name:               fun.Name,
 		BodyNode:           fun.BodyNode,
 		ArgNames:           fun.ArgNames,
 		Should_return_null: fun.Should_return_null,
+		BaseValue:          BaseValue{Context: fun.BaseValue.Context, StartPos: start, EndPos: end},
 	}
 	// copied.generateContext(*fun.Context.Table.Parent)
 	return &copied
@@ -93,6 +95,15 @@ type builtInFunc struct {
 	hpFunction
 }
 
-func (fun *builtInFunc) Copy() Val {
-	return fun
+func (fun *builtInFunc) Copy(start, end *position.Position) Val {
+	newfun := builtInFunc{
+		Execute: fun.Execute,
+		hpFunction: hpFunction{
+			Name:               fun.Name,
+			BodyNode:           fun.BodyNode,
+			ArgNames:           fun.ArgNames,
+			Should_return_null: fun.Should_return_null,
+			BaseValue:          BaseValue{Context: fun.BaseValue.Context, StartPos: start, EndPos: end},
+		}}
+	return &newfun
 }
