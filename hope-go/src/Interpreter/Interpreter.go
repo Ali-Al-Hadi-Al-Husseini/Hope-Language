@@ -361,6 +361,13 @@ func (inter *Interpreter) visitForNode(node parser.ForNode, context Context) Run
 			EndPos:   node.VarNameNode.GetEndPos(),
 		})
 	}
+	val, ok := context.Table.Get("123LoopLimit")
+	if !ok {
+		context.Table.Set("123LoopLimit", &hpNumber{Value: 0})
+	} else {
+		num, _ := val.(*hpNumber)
+		inter.loopLimit -= int(num.Value)
+	}
 
 	loopLimit := int64(inter.loopLimit)
 	if loopLimit < 0 {
@@ -409,7 +416,7 @@ func (inter *Interpreter) visitForNode(node parser.ForNode, context Context) Run
 		}
 	}
 	var values []Val
-
+	used := 0
 	for forConditon(startPointer, skipVal, endPointer) {
 
 		currVal := res.Register(inter.Visit(node.BodyNode, context))
@@ -419,8 +426,10 @@ func (inter *Interpreter) visitForNode(node parser.ForNode, context Context) Run
 		if res.ShouldBreak {
 			break
 		}
+		used += 1
 		startPointer += skipVal
 		idxVal.Value = float64(startPointer)
+		context.Table.Set("123LoopLimit", &hpNumber{Value: float64(used)})
 		if res.ShouldContinue {
 			continue
 		}
