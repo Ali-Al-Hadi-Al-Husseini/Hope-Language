@@ -521,6 +521,7 @@ func (par *Parser) Call() ParserResult {
 	}
 
 	if par.currToken.Type == lexer.TOKEN_LPAREN {
+		startPos := par.currToken.Pos
 		par.RegisterAdvancement(&res)
 		var arguments []Node
 
@@ -544,7 +545,7 @@ func (par *Parser) Call() ParserResult {
 				return *res.Failure(&LangErr.LangError{
 					Name:     "InvalidSyntaxErorr",
 					Details:  "Expected ',' or ')'",
-					StartPos: &par.currToken.Pos,
+					StartPos: &startPos,
 					EndPos:   &par.currToken.Pos,
 				})
 			}
@@ -565,15 +566,17 @@ func (par *Parser) IfElifMaker(keyword string) ParserResult {
 	res := ParserResult{}
 	var cntrl ControlFlow
 
-	// if !par.currToken.Matches(lexer.TOKEN_KEYWORD, keyword) {
-	// 	return *res.Failure(&LangErr.LangError{
-	// 		Name:     "InvalidSyntaxErorr",
-	// 		Details:  fmt.Sprintf("Expected %s", keyword),
-	// 		StartPos: &par.currToken.Pos,
-	// 		EndPos:   &par.currToken.EndPos,
-	// 	})
-	// }
+	if !par.currToken.Matches(lexer.TOKEN_KEYWORD, keyword) {
+		return *res.Failure(&LangErr.LangError{
+			Name:     "InvalidSyntaxErorr",
+			Details:  fmt.Sprintf("Expected %s", keyword),
+			StartPos: &par.currToken.Pos,
+			EndPos:   &par.currToken.EndPos,
+		})
+	}
 	startpos := par.currToken.Pos
+	cntrl.StartPos = &startpos
+
 	par.RegisterAdvancement(&res)
 	condToken := par.currToken
 	condition := res.Register(par.Expression())
@@ -622,7 +625,6 @@ func (par *Parser) IfElifMaker(keyword string) ParserResult {
 		}
 
 	} else {
-		startPos := par.currToken.Pos
 		expr := res.Register(par.statement())
 		if res.Err != nil {
 			return res
@@ -631,15 +633,16 @@ func (par *Parser) IfElifMaker(keyword string) ParserResult {
 			Conditon:         condition,
 			Stmts:            expr,
 			ShouldReturnNull: false,
-			BaseNode:         BaseNode{StartPos: &startPos, EndPos: &par.currToken.EndPos},
+			BaseNode:         BaseNode{StartPos: &startpos, EndPos: &par.currToken.EndPos},
 		})
 
-		new_cases, ok := res.Register(par.ElifElseExpression(&startPos)).(*ControlFlow)
+		new_cases, ok := res.Register(par.ElifElseExpression(&startpos)).(*ControlFlow)
 		if res.Err != nil || !ok {
 			return res
 		}
 		cntrl.Cases = append(cntrl.Cases, new_cases.Cases...)
 	}
+	cntrl.EndPos = &par.currToken.EndPos
 	return *res.Succses(&cntrl)
 }
 func (par *Parser) IfExpression(startPos *position.Position) ParserResult {
