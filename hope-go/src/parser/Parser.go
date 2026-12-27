@@ -945,6 +945,7 @@ func (par *Parser) ForExpression() ParserResult {
 func (par *Parser) WhileExpression() ParserResult {
 	res := ParserResult{}
 
+	startPos := par.currToken.Pos
 	par.RegisterAdvancement(&res)
 	conditon := res.Register(par.Expression())
 	if res.Err != nil {
@@ -979,6 +980,7 @@ func (par *Parser) WhileExpression() ParserResult {
 			ConditionNode:    conditon,
 			BodyNode:         bodyContent,
 			ShouldReturnNull: true,
+			BaseNode:         BaseNode{StartPos: &startPos, EndPos: &par.currToken.EndPos},
 		})
 	}
 	bodyContent := res.Register(par.statement())
@@ -990,6 +992,7 @@ func (par *Parser) WhileExpression() ParserResult {
 		ConditionNode:    conditon,
 		BodyNode:         bodyContent,
 		ShouldReturnNull: false,
+		BaseNode:         BaseNode{StartPos: &startPos, EndPos: bodyContent.GetEndPos()},
 	})
 }
 
