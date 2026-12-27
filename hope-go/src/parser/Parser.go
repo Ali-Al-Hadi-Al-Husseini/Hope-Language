@@ -4,6 +4,7 @@ import (
 	"fmt"
 
 	LangErr "github.com/Ali-Al-Hadi-Al-Husseini/Hope-Language/hope-go/src/LangErr"
+	position "github.com/Ali-Al-Hadi-Al-Husseini/Hope-Language/hope-go/src/Position"
 	"github.com/Ali-Al-Hadi-Al-Husseini/Hope-Language/hope-go/src/lexer"
 )
 
@@ -297,7 +298,7 @@ func (par *Parser) Factor() ParserResult {
 			&UnaryOperationNode{
 				OpToken:  token,
 				Node:     factor,
-				BaseNode: BaseNode{StartPos: &token.Pos, EndPos: factor.GetStartPos()},
+				BaseNode: BaseNode{StartPos: &token.Pos, EndPos: factor.GetEndPos()},
 			})
 	}
 
@@ -325,6 +326,7 @@ func (par *Parser) Power() ParserResult {
 			LeftNode:  left,
 			RightNode: right,
 			Operation: opToken,
+			BaseNode:  BaseNode{StartPos: left.GetStartPos(), EndPos: right.GetEndPos()},
 		}
 	}
 
@@ -340,16 +342,22 @@ func (par *Parser) Most() ParserResult {
 	case lexer.TOKEN_FLOAT, lexer.TOKEN_INT:
 		par.RegisterAdvancement(&res)
 		return *res.Succses(&NumberNode{BaseNode: BaseNode{
-			Name:  "NumberNode",
-			Token: &token},
+			Name:     "NumberNode",
+			Token:    &token,
+			StartPos: &token.Pos,
+			EndPos:   &token.EndPos,
+		},
 		})
 
 	case lexer.TOKEN_STRING:
 		par.RegisterAdvancement(&res)
 		return *res.Succses(&StringNode{
 			BaseNode: BaseNode{
-				Name:  "StringNode",
-				Token: &token}})
+				Name:     "StringNode",
+				Token:    &token,
+				StartPos: &token.Pos,
+				EndPos:   &token.EndPos,
+			}})
 
 	case lexer.TOKEN_LSQUARE:
 		expr := res.Register(par.ListExpression())
@@ -397,6 +405,7 @@ func (par *Parser) Most() ParserResult {
 					NameToken: token,
 					ValueNode: newValue,
 					OpToken:   &opTok,
+					BaseNode:  BaseNode{StartPos: &identifierTok.Pos, EndPos: newValue.GetEndPos()},
 				})
 
 			}
@@ -411,6 +420,7 @@ func (par *Parser) Most() ParserResult {
 			return *res.Succses(&VarAssignNode{
 				NameToken: token,
 				ValueNode: newValue,
+				BaseNode:  BaseNode{StartPos: &token.Pos, EndPos: newValue.GetEndPos()},
 			})
 		case lexer.TOKEN_LSQUARE:
 			par.RegisterAdvancement(&res)
@@ -451,14 +461,17 @@ func (par *Parser) Most() ParserResult {
 
 		return *res.Succses(&VarAccessNode{
 			BaseNode: BaseNode{
-				Name:  "VarAccessNode",
-				Token: &identifierTok},
+				Name:     "VarAccessNode",
+				Token:    &identifierTok,
+				StartPos: &identifierTok.Pos,
+				EndPos:   &identifierTok.EndPos,
+			},
 		})
 
 	default:
 		switch {
 		case token.Matches(lexer.TOKEN_KEYWORD, "if"):
-			expr := res.Register(par.IfExpression())
+			expr := res.Register(par.IfExpression(&token.Pos))
 			if res.Err != nil {
 				return res
 			}
@@ -532,6 +545,7 @@ func (par *Parser) Call() ParserResult {
 			return *res.Succses(&CallNode{
 				NodeToCall: most,
 				ArgNodes:   arguments,
+				BaseNode:   BaseNode{StartPos: most.GetStartPos(), EndPos: &par.currToken.Pos},
 			})
 
 		}
@@ -552,6 +566,7 @@ func (par *Parser) IfElifMaker(keyword string) ParserResult {
 	// 		EndPos:   &par.currToken.EndPos,
 	// 	})
 	// }
+	startpos := par.currToken.Pos
 	par.RegisterAdvancement(&res)
 	condToken := par.currToken
 	condition := res.Register(par.Expression())
@@ -577,14 +592,16 @@ func (par *Parser) IfElifMaker(keyword string) ParserResult {
 			Stmts:            statments,
 			ShouldReturnNull: false,
 			BaseNode: BaseNode{
-				Name:  condToken.Type,
-				Token: &condToken,
+				Name:     condToken.Type,
+				Token:    &condToken,
+				StartPos: &startpos,
+				EndPos:   &par.currToken.EndPos,
 			},
 		})
 		if par.currToken.Type == lexer.TOKEN_END {
 			par.RegisterAdvancement(&res)
 		} else {
-			new_cases, ok := res.Register(par.ElifElseExpression()).(*ControlFlow)
+			new_cases, ok := res.Register(par.ElifElseExpression(&par.currToken.Pos)).(*ControlFlow)
 			if res.Err != nil || !ok {
 				return res
 			}
@@ -595,6 +612,7 @@ func (par *Parser) IfElifMaker(keyword string) ParserResult {
 		}
 
 	} else {
+		startPos := par.currToken.Pos
 		expr := res.Register(par.statement())
 		if res.Err != nil {
 			return res
@@ -603,9 +621,10 @@ func (par *Parser) IfElifMaker(keyword string) ParserResult {
 			Conditon:         condition,
 			Stmts:            expr,
 			ShouldReturnNull: false,
+			BaseNode:         BaseNode{StartPos: &startPos, EndPos: &par.currToken.EndPos},
 		})
 
-		new_cases, ok := res.Register(par.ElifElseExpression()).(*ControlFlow)
+		new_cases, ok := res.Register(par.ElifElseExpression(&startPos)).(*ControlFlow)
 		if res.Err != nil || !ok {
 			return res
 		}
@@ -613,7 +632,7 @@ func (par *Parser) IfElifMaker(keyword string) ParserResult {
 	}
 	return *res.Succses(&cntrl)
 }
-func (par *Parser) IfExpression() ParserResult {
+func (par *Parser) IfExpression(startPos *position.Position) ParserResult {
 	res := ParserResult{}
 
 	cntrlFlw, ok := res.Register(par.IfElifMaker("if")).(*ControlFlow)
@@ -623,6 +642,7 @@ func (par *Parser) IfExpression() ParserResult {
 	return *res.Succses(&IfNode{
 		Cases:     cntrlFlw.Cases,
 		ElseCases: cntrlFlw.ElseCase,
+		BaseNode:  BaseNode{StartPos: startPos, EndPos: cntrlFlw.GetEndPos()},
 	})
 }
 func (par *Parser) ElseExpression() ParserResult {
@@ -672,7 +692,7 @@ func (par *Parser) ElseExpression() ParserResult {
 	return *res.Succses(&cntrl)
 }
 
-func (par *Parser) ElifElseExpression() ParserResult {
+func (par *Parser) ElifElseExpression(startPos *position.Position) ParserResult {
 	res := ParserResult{}
 	var cntrl Node
 
