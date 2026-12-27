@@ -168,9 +168,12 @@ func (inter *Interpreter) visitVarAssignNode(node parser.VarAssignNode, context 
 	res := RuntimeResult{}
 	varName := node.NameToken.Value
 	Value := res.Register(inter.Visit(node.ValueNode, context))
+	if res.ShouldReturn() {
+		return res
+	}
 
 	if node.OpToken == nil {
-		if res.ShouldReturn() || res.Err != nil {
+		if res.ShouldReturn() {
 			return res
 		}
 		context.Table.Set(varName, Value)
@@ -213,6 +216,10 @@ func (inter *Interpreter) visitUnaryOperationNode(node parser.UnaryOperationNode
 	res := RuntimeResult{}
 
 	num := res.Register(inter.Visit(node.Node, context))
+	if res.ShouldReturn() {
+		return res
+	}
+
 	if _, ok := num.(*hpNumber); !ok {
 		return res.failure(&LangErr.LangError{Name: "RunTimeError", Details: fmt.Sprintf("Invalid operation on %v", node.Node)})
 	}
@@ -256,6 +263,10 @@ func (inter *Interpreter) visitListAcssesNode(node parser.ListAcssesNode, contex
 func (inter *Interpreter) visitForNode(node parser.ForNode, context Context) RuntimeResult {
 	res := RuntimeResult{}
 	startVal := res.Register(inter.Visit(node.StartValueNode, context))
+	if res.ShouldReturn() {
+		return res
+	}
+
 	start, ok := startVal.(*hpNumber)
 	if !ok {
 		return res.failure(&LangErr.LangError{Name: "RuntimeError", Details: "Can only use interger as for-loop starting index"})
@@ -265,6 +276,10 @@ func (inter *Interpreter) visitForNode(node parser.ForNode, context Context) Run
 	}
 
 	endVal := res.Register(inter.Visit(node.EndValueNode, context))
+	if res.ShouldReturn() {
+		return res
+	}
+
 	end, ok := endVal.(*hpNumber)
 	if !ok {
 		return res.failure(&LangErr.LangError{Name: "RuntimeError", Details: "Can only use interger as for-loop ending index"})
@@ -278,12 +293,20 @@ func (inter *Interpreter) visitForNode(node parser.ForNode, context Context) Run
 		skip = &hpNumber{Value: 1, Type: lexer.TOKEN_INT}
 	} else {
 		skipVal := res.Register(inter.Visit(node.SkipValueNode, context))
+		if res.ShouldReturn() {
+			return res
+		}
+
 		skip, ok = skipVal.(*hpNumber)
 		if !ok {
 			return res.failure(&LangErr.LangError{Name: "RuntimeError", Details: "Can only use interger as for-loop skip value"})
 		}
 	}
 	varNameVal := res.Register(inter.Visit(node.VarNameNode, context))
+	if res.ShouldReturn() {
+		return res
+	}
+
 	varName, _ := varNameVal.(*hpString) // skipping check because it is checked in parser
 
 	loopLimit := inter.loopLimit
