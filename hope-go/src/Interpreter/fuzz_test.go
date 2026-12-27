@@ -5,7 +5,6 @@ import (
 	"reflect"
 	"slices"
 	"testing"
-	"time"
 
 	"github.com/Ali-Al-Hadi-Al-Husseini/Hope-Language/hope-go/src/LangErr"
 	"github.com/Ali-Al-Hadi-Al-Husseini/Hope-Language/hope-go/src/lexer"
@@ -50,26 +49,27 @@ func FuzzInterpreter(f *testing.F) {
 	for _, seed := range FuzzSeed {
 		f.Add(seed.code)
 	}
-	f.Fuzz(timedRunner)
+	f.Fuzz(fuzzRunner)
 
 }
-func simpleFuzzRunner(t *testing.T, code string) {
-	lex1 := lexer.CreateLexer("test.hope", code)
-	tokens1, err1 := lex1.Tokenize()
-	if err1 != nil {
-		return
-	}
 
-	par1 := parser.CreateParser(tokens1)
-	ast1 := par1.Parse()
-	if ast1.Err != nil {
-		return
-	}
-	inter1 := CreateInterPreter()
-	inter1.SetLoopLimit(1000)
-	inter1.SetRecursionLimit(1000)
-	inter1.Visit(ast1.Node, inter1.GlobalContext)
-}
+// func simpleFuzzRunner(t *testing.T, code string) {
+// 	lex1 := lexer.CreateLexer("test.hope", code)
+// 	tokens1, err1 := lex1.Tokenize()
+// 	if err1 != nil {
+// 		return
+// 	}
+
+// 	par1 := parser.CreateParser(tokens1)
+// 	ast1 := par1.Parse()
+// 	if ast1.Err != nil {
+// 		return
+// 	}
+// 	inter1 := CreateInterPreter()
+// 	inter1.SetLoopLimit(1000)
+// 	inter1.SetRecursionLimit(1000)
+// 	inter1.Visit(ast1.Node, inter1.GlobalContext)
+// }
 
 func fuzzRunner(t *testing.T, code string) {
 	// t.Parallel()
@@ -92,12 +92,12 @@ func fuzzRunner(t *testing.T, code string) {
 	}
 
 	inter1 := CreateInterPreter()
-	inter1.SetLoopLimit(10000)
+	inter1.SetLoopLimit(1000)
 	inter1.SetRecursionLimit(1000)
 	res1 := inter1.Visit(ast1.Node, inter1.GlobalContext)
 
 	inter2 := CreateInterPreter()
-	inter2.SetLoopLimit(10000)
+	inter2.SetLoopLimit(1000)
 	inter2.SetRecursionLimit(1000)
 
 	res2 := inter2.Visit(ast1.Node, inter2.GlobalContext)
@@ -196,28 +196,28 @@ func compareVals(val1, val2 Val) bool {
 
 var fuzzSem = make(chan struct{}, 4)
 
-func timedRunner(t *testing.T, code string) {
-	if shouldSkipFuzzInput(code) {
-		return
-	}
-	fuzzSem <- struct{}{}
+// func timedRunner(t *testing.T, code string) {
+// 	if shouldSkipFuzzInput(code) {
+// 		return
+// 	}
+// 	fuzzSem <- struct{}{}
 
-	done := make(chan any, 1)
-	go func() {
-		defer func() { <-fuzzSem }()
-		defer func() { done <- recover() }()
-		fuzzRunner(t, code)
-	}()
+// 	done := make(chan any, 1)
+// 	go func() {
+// 		defer func() { <-fuzzSem }()
+// 		defer func() { done <- recover() }()
+// 		fuzzRunner(t, code)
+// 	}()
 
-	timer := time.NewTimer(2000 * time.Millisecond)
-	defer timer.Stop()
+// 	timer := time.NewTimer(2000 * time.Millisecond)
+// 	defer timer.Stop()
 
-	select {
-	case p := <-done:
-		if p != nil {
-			panic(p) // keep real crashes visible
-		}
-	case <-timer.C:
-		t.Skip("too slow")
-	}
-}
+// 	select {
+// 	case p := <-done:
+// 		if p != nil {
+// 			panic(p) // keep real crashes visible
+// 		}
+// 	case <-timer.C:
+// 		t.Skip("too slow")
+// 	}
+// }
