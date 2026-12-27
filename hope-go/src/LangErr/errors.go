@@ -1,6 +1,8 @@
 package LangErr
 
 import (
+	"fmt"
+
 	position "github.com/Ali-Al-Hadi-Al-Husseini/Hope-Language/hope-go/src/Position"
 )
 
@@ -13,9 +15,9 @@ type LangError struct {
 
 // todo add position in interepreter
 func (err *LangError) Error() string {
-	// arrows_string := StringWithArrows(err.StartPos.File.Text, *err.StartPos, *err.EndPos)
-	// result := fmt.Sprintf("%s: %q \n File %s, line %d \n\n%q", err.Name, err.Details, err.StartPos.File.Name, err.StartPos.Line+1, arrows_string)
-	return err.String()
+	arrows_string := StringWithArrows(err.StartPos.File.Text, *err.StartPos, *err.EndPos)
+	result := fmt.Sprintf("%s: %q \n File %s, line %d \n\n%s", err.Name, err.Details, err.StartPos.File.Name, err.StartPos.Line+1, arrows_string)
+	return result
 }
 
 func (err *LangError) String() string {
