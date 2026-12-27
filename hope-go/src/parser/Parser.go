@@ -550,8 +550,17 @@ func (par *Parser) Call() ParserResult {
 				})
 			}
 			par.RegisterAdvancement(&res)
+			varAcs, ok := most.(*VarAccessNode)
+			if !ok {
+				return *res.Failure(&LangErr.LangError{
+					Name:     "InvalidSyntax",
+					Details:  fmt.Sprintf("%v is not callable", most),
+					StartPos: most.GetStartPos(),
+					EndPos:   &par.currToken.EndPos,
+				})
+			}
 			return *res.Succses(&CallNode{
-				NodeToCall: most,
+				NodeToCall: varAcs,
 				ArgNodes:   arguments,
 				BaseNode:   BaseNode{StartPos: most.GetStartPos(), EndPos: &par.currToken.Pos},
 			})
