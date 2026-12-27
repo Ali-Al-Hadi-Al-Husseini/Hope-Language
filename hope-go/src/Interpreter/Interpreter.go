@@ -362,32 +362,55 @@ func (inter *Interpreter) visitForNode(node parser.ForNode, context Context) Run
 		})
 	}
 
-	loopLimit := inter.loopLimit
+	loopLimit := int64(inter.loopLimit)
+	if loopLimit < 0 {
+		loopLimit = 0
+	}
+	limitMag := uint64(loopLimit)
+
 	context.Table.Set(varName.Value, start)
 	idxVal := start
-	length := int(((end.Value) - start.Value) / skip.Value)
-	if length < 0 {
-		length *= -1
-	}
-	if length > int(loopLimit) {
-		length = int(loopLimit)
-	}
-	endPointer := end.Value
-	startPointer := idxVal.Value
+
+	endPointer := int64(end.Value)
+	startPointer := int64(idxVal.Value)
+	skipVal := int64(skip.Value)
+
 	diff := endPointer - startPointer
+	if diff < 0 {
+		skipVal = -skipVal
+	}
+
+	// Safe magnitude of diff (no overflow on math.MinInt64)
+	var diffMag uint64
+	if diff < 0 {
+		diffMag = uint64(-(diff + 1)) + 1
+	} else {
+		diffMag = uint64(diff)
+	}
+
 	if !inter.infiniteAllowed {
-		if diff > 0 && diff > float64(loopLimit) {
-			endPointer = startPointer + float64(loopLimit)
-
-		} else if diff < 0 && -diff > float64(loopLimit) {
-			endPointer = startPointer - float64(loopLimit)
-
+		if diff > 0 && diffMag > limitMag {
+			endPointer = startPointer + loopLimit
+		} else if diff < 0 && diffMag > limitMag {
+			endPointer = startPointer - loopLimit
 		}
 	}
 
+	// Recompute length from the final clamped range (guarding skipVal == 0)
+	var length int64
+	if skipVal != 0 {
+		span := endPointer - startPointer
+		length = span / skipVal
+		if length < 0 {
+			length = -length
+		}
+		if uint64(length) > limitMag {
+			length = loopLimit
+		}
+	}
 	var values []Val
 
-	for forConditon(idxVal.Value, skip.Value, endPointer) {
+	for forConditon(startPointer, skipVal, endPointer) {
 
 		currVal := res.Register(inter.Visit(node.BodyNode, context))
 		if res.ShouldReturn() && res.ShouldBreak == false && res.ShouldContinue == false {
@@ -396,7 +419,8 @@ func (inter *Interpreter) visitForNode(node parser.ForNode, context Context) Run
 		if res.ShouldBreak {
 			break
 		}
-		idxVal.Value += skip.Value
+		startPointer += skipVal
+		idxVal.Value = float64(startPointer)
 		if res.ShouldContinue {
 			continue
 		}
@@ -409,7 +433,7 @@ func (inter *Interpreter) visitForNode(node parser.ForNode, context Context) Run
 
 	return res.success(&hpList{Elements: values, BaseValue: BaseValue{StartPos: node.StartPos, EndPos: node.EndPos}})
 }
-func forConditon(curr float64, skip float64, end float64) bool {
+func forConditon(curr int64, skip int64, end int64) bool {
 	return (skip > 0 && curr < end) || (skip < 0 && curr > end)
 }
 
