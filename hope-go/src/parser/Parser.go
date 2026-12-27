@@ -170,8 +170,10 @@ func (par *Parser) Expression() ParserResult {
 
 		if par.currToken.Type != lexer.TOKEN_IDENTIFIER {
 			return *res.Failure(&LangErr.LangError{
-				Name:    "InvalidSyntaxErorr",
-				Details: fmt.Sprintf("Expected identifier found %s '%s'", par.currToken.Type, par.currToken.Value),
+				Name:     "InvalidSyntaxErorr",
+				Details:  fmt.Sprintf("Expected identifier found %s '%s'", par.currToken.Type, par.currToken.Value),
+				StartPos: &par.currToken.Pos,
+				EndPos:   &par.currToken.EndPos,
 			})
 		}
 

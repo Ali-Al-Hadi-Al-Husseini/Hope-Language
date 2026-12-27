@@ -94,6 +94,7 @@ func (lex *lexer) Tokenize() ([]Token, error) {
 					Name:     "IllegalChar",
 					Details:  fmt.Sprintf("expected legal char found: %s", currChar),
 					StartPos: lex.pos,
+					EndPos:   lex.pos,
 				}
 			}
 
@@ -123,7 +124,8 @@ func (lex *lexer) makeNumber() (Token, error) {
 				return Token{}, &LangErr.LangError{
 					Name:     "IllegalChar",
 					Details:  "Found more than one dot in Float",
-					StartPos: lex.pos,
+					StartPos: &start_pos,
+					EndPos:   lex.pos,
 				}
 			}
 			dotCount += 1
@@ -176,7 +178,8 @@ func (lex *lexer) makeStr() (Token, error) {
 		return Token{}, &LangErr.LangError{
 			Name:     "IllegalChar",
 			Details:  fmt.Sprintf("expected %s char found: %s", string(currQuotes), currChar),
-			StartPos: lex.pos,
+			StartPos: &startPos,
+			EndPos:   lex.pos,
 		}
 	}
 	lex.advance()

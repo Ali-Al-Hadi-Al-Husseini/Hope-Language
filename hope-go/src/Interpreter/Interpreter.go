@@ -90,7 +90,7 @@ func (inter *Interpreter) Visit(node parser.Node, context Context) RuntimeResult
 		res = inter.visitUnaryOperationNode(*n, context)
 
 	default:
-		return res.failure(&LangErr.LangError{Name: "UnimplmentedError", Details: "Unimplmented"})
+		return res.failure(&LangErr.LangError{Name: "UnimplmentedError", Details: "Unimplmented", StartPos: node.GetStartPos(), EndPos: node.GetEndPos()})
 	}
 
 	return res
@@ -155,10 +155,10 @@ func (inter *Interpreter) visitVarAccessNode(node parser.VarAccessNode, context 
 	Value, ok := context.Table.Get(varName)
 	if !ok {
 		return res.failure(&LangErr.LangError{
-			StartPos: node.StartPos,
-			EndPos:   node.EndPos,
 			Name:     "RunTimeError",
 			Details:  fmt.Sprintf("%s is not defined", varName),
+			StartPos: &node.Token.Pos,
+			EndPos:   &node.Token.EndPos,
 		})
 	}
 
@@ -181,7 +181,12 @@ func (inter *Interpreter) visitVarAssignNode(node parser.VarAssignNode, context 
 	}
 	varVal, ok := context.Table.Get(varName)
 	if !ok {
-		return res.failure(&LangErr.LangError{Name: "RunTimeError", Details: fmt.Sprintf("Var %s not declared yet", varName)})
+		return res.failure(&LangErr.LangError{
+			Name:     "RunTimeError",
+			Details:  fmt.Sprintf("Var %s not declared yet", varName),
+			StartPos: &node.NameToken.Pos,
+			EndPos:   &node.NameToken.EndPos,
+		})
 	}
 	val, err := performBinOp(*node.OpToken, varVal, Value)
 	if err != nil {
@@ -221,7 +226,12 @@ func (inter *Interpreter) visitUnaryOperationNode(node parser.UnaryOperationNode
 	}
 
 	if _, ok := num.(*hpNumber); !ok {
-		return res.failure(&LangErr.LangError{Name: "RunTimeError", Details: fmt.Sprintf("Invalid operation on %v", node.Node)})
+		return res.failure(&LangErr.LangError{
+			Name:     "RunTimeError",
+			Details:  fmt.Sprintf("Invalid operation on %v", node.Node),
+			StartPos: node.StartPos,
+			EndPos:   node.EndPos,
+		})
 	}
 	if res.ShouldReturn() {
 		return res
@@ -245,18 +255,38 @@ func (inter *Interpreter) visitListAcssesNode(node parser.ListAcssesNode, contex
 	listVal, ok := context.Table.Get(listName)
 
 	if !ok {
-		return res.failure(&LangErr.LangError{Name: "RuntimeError", Details: fmt.Sprintf("%s not decalred yet", listName)})
+		return res.failure(&LangErr.LangError{
+			Name:     "RuntimeError",
+			Details:  fmt.Sprintf("%s not decalred yet", listName),
+			StartPos: node.StartPos,
+			EndPos:   node.EndPos,
+		})
 	}
 	list, ok := listVal.(*hpList)
 	if !ok {
-		return res.failure(&LangErr.LangError{Name: "RuntimeError", Details: fmt.Sprintf("%s object is not subscriptable", listName)})
+		return res.failure(&LangErr.LangError{
+			Name:     "RuntimeError",
+			Details:  fmt.Sprintf("%s object is not subscriptable", listName),
+			StartPos: node.StartPos,
+			EndPos:   node.EndPos,
+		})
 	}
 	idx, err := strconv.Atoi(node.Index)
 	if err != nil {
-		return res.failure(&LangErr.LangError{Name: "RuntimeError", Details: fmt.Sprintf("%s object is not int index ", listName)})
+		return res.failure(&LangErr.LangError{
+			Name:     "RuntimeError",
+			Details:  fmt.Sprintf("%s object is not int index ", listName),
+			StartPos: node.StartPos,
+			EndPos:   node.EndPos,
+		})
 	}
 	if idx >= len(list.Elements) {
-		return res.failure(&LangErr.LangError{Name: "RuntimeError", Details: fmt.Sprintf("%d  is out rof range", idx)})
+		return res.failure(&LangErr.LangError{
+			Name:     "RuntimeError",
+			Details:  fmt.Sprintf("%d  is out rof range", idx),
+			StartPos: node.StartPos,
+			EndPos:   node.EndPos,
+		})
 	}
 	return res.success(list.Elements[idx])
 }
@@ -269,7 +299,11 @@ func (inter *Interpreter) visitForNode(node parser.ForNode, context Context) Run
 
 	start, ok := startVal.(*hpNumber)
 	if !ok {
-		return res.failure(&LangErr.LangError{Name: "RuntimeError", Details: "Can only use interger as for-loop starting index"})
+		return res.failure(&LangErr.LangError{
+			Name:     "RuntimeError",
+			Details:  "Can only use interger as for-loop starting index",
+			StartPos: node.StartValueNode.GetStartPos(),
+			EndPos:   node.StartValueNode.GetEndPos()})
 	}
 	if res.ShouldReturn() {
 		return res
@@ -282,7 +316,12 @@ func (inter *Interpreter) visitForNode(node parser.ForNode, context Context) Run
 
 	end, ok := endVal.(*hpNumber)
 	if !ok {
-		return res.failure(&LangErr.LangError{Name: "RuntimeError", Details: "Can only use interger as for-loop ending index"})
+		return res.failure(&LangErr.LangError{
+			Name:     "RuntimeError",
+			Details:  "Can only use interger as for-loop ending index",
+			StartPos: node.EndValueNode.GetStartPos(),
+			EndPos:   node.EndValueNode.GetEndPos(),
+		})
 	}
 	if res.ShouldReturn() {
 		return res
@@ -299,7 +338,12 @@ func (inter *Interpreter) visitForNode(node parser.ForNode, context Context) Run
 
 		skip, ok = skipVal.(*hpNumber)
 		if !ok {
-			return res.failure(&LangErr.LangError{Name: "RuntimeError", Details: "Can only use interger as for-loop skip value"})
+			return res.failure(&LangErr.LangError{
+				Name:     "RuntimeError",
+				Details:  "Can only use interger as for-loop skip value",
+				StartPos: node.SkipValueNode.GetStartPos(),
+				EndPos:   node.SkipValueNode.GetEndPos(),
+			})
 		}
 	}
 	varNameVal := res.Register(inter.Visit(node.VarNameNode, context))
@@ -307,7 +351,15 @@ func (inter *Interpreter) visitForNode(node parser.ForNode, context Context) Run
 		return res
 	}
 
-	varName, _ := varNameVal.(*hpString) // skipping check because it is checked in parser
+	varName, ok := varNameVal.(*hpString)
+	if !ok {
+		return res.failure(&LangErr.LangError{
+			Name:     "RunTimeError",
+			Details:  "Expected chars or symbols",
+			StartPos: node.VarNameNode.GetStartPos(),
+			EndPos:   node.VarNameNode.GetEndPos(),
+		})
+	}
 
 	loopLimit := inter.loopLimit
 	context.Table.Set(varName.Value, start)
@@ -362,7 +414,12 @@ func (inter *Interpreter) visitWhileNode(node parser.WhileNode, context Context)
 		}
 		condVal, ok := res.Register(inter.Visit(node.ConditionNode, context)).(*hpNumber)
 		if !ok || res.ShouldReturn() {
-			return res.failure(&LangErr.LangError{Name: "RunTimeError", Details: "Expected Bool conditon Found "})
+			return res.failure(&LangErr.LangError{
+				Name:     "RunTimeError",
+				Details:  "Expected Bool conditon Found ",
+				StartPos: node.ConditionNode.GetStartPos(),
+				EndPos:   node.ConditionNode.GetEndPos(),
+			})
 		}
 		if condVal.Value != 1 {
 			break
@@ -396,7 +453,12 @@ func (inter *Interpreter) VisitIfNode(node parser.IfNode, context Context) Runti
 		caseNode, ok := ifCase.(*parser.Case)
 		if !ok {
 			// most likely doen't it since if  if is not followed by a case pareser produces an error
-			return res.failure(&LangErr.LangError{Name: "RunTimeError", Details: "expected case after control-flow"})
+			return res.failure(&LangErr.LangError{
+				Name:     "RunTimeError",
+				Details:  "expected case after control-flow",
+				StartPos: ifCase.GetStartPos(),
+				EndPos:   ifCase.GetEndPos(),
+			})
 		}
 
 		cond := res.Register(inter.Visit(caseNode.Conditon, context))
@@ -424,7 +486,12 @@ func (inter *Interpreter) VisitIfNode(node parser.IfNode, context Context) Runti
 		caseNode, ok := node.ElseCases.(*parser.Case)
 		if !ok {
 			// most likely doen't it since if  if is not followed by a case pareser produces an error
-			return res.failure(&LangErr.LangError{Name: "RunTimeError", Details: "expected case after control-flow"})
+			return res.failure(&LangErr.LangError{
+				Name:     "RunTimeError",
+				Details:  "expected case after control-flow",
+				StartPos: node.ElseCases.GetStartPos(),
+				EndPos:   node.ElseCases.GetEndPos(),
+			})
 		}
 		elseVal := res.Register(inter.Visit(caseNode.Stmts, context))
 
@@ -515,7 +582,12 @@ func (inter *Interpreter) visitCallNode(node parser.CallNode, context Context) R
 		return res
 
 	default:
-		return res.failure(&LangErr.LangError{Name: "RunTimeError", Details: "Non Function objects are not Callable"})
+		return res.failure(&LangErr.LangError{
+			Name:     "RunTimeError",
+			Details:  "Non Function objects are not Callable",
+			StartPos: node.NodeToCall.GetStartPos(),
+			EndPos:   node.NodeToCall.GetEndPos(),
+		})
 
 	}
 	newContext := Context{
@@ -535,9 +607,17 @@ func (inter *Interpreter) visitCallNode(node parser.CallNode, context Context) R
 
 		numVal, isnum := val.(*hpNumber)
 		if !isnum {
-			return res.failure(&LangErr.LangError{Name: "RunTimeError", Details: "Recursion Limit is set to None number value"})
+			return res.failure(&LangErr.LangError{
+				Name:     "RunTimeError",
+				Details:  "Recursion Limit is set to None number value",
+				StartPos: node.NodeToCall.GetStartPos(),
+				EndPos:   node.NodeToCall.GetEndPos()})
 		} else if numVal.Value == 0 {
-			return res.failure(&LangErr.LangError{Name: "RunTimeError", Details: "Recursion Limit is reached"})
+			return res.failure(&LangErr.LangError{
+				Name:     "RunTimeError",
+				Details:  "Recursion Limit is reached",
+				StartPos: node.NodeToCall.GetStartPos(),
+				EndPos:   node.NodeToCall.GetEndPos()})
 		}
 		newVal, err := performBinOp(lexer.Token{Type: lexer.TOKEN_MINUS}, val, &hpNumber{Value: float64(1), Type: lexer.TOKEN_INT})
 		if err != nil {
@@ -572,8 +652,10 @@ func performBinOp(token lexer.Token, left Val, right Val) (Val, error) {
 			rightStr = right.string()
 		}
 		return nil, &LangErr.LangError{
-			Name:    "RunTimeError",
-			Details: fmt.Sprintf("Illegal Operation between %v %v %v", token.Type, leftStr, rightStr),
+			Name:     "RunTimeError",
+			Details:  fmt.Sprintf("Illegal Operation between %v %v %v", token.Type, leftStr, rightStr),
+			StartPos: &token.Pos,
+			EndPos:   &token.EndPos,
 		}
 	}
 	var val Val
