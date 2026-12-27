@@ -645,7 +645,7 @@ func (par *Parser) IfExpression(startPos *position.Position) ParserResult {
 		BaseNode:  BaseNode{StartPos: startPos, EndPos: cntrlFlw.GetEndPos()},
 	})
 }
-func (par *Parser) ElseExpression() ParserResult {
+func (par *Parser) ElseExpression(startPos *position.Position) ParserResult {
 	res := ParserResult{}
 	var cntrl ControlFlow
 
@@ -666,7 +666,10 @@ func (par *Parser) ElseExpression() ParserResult {
 			par.RegisterAdvancement(&res)
 			stmts := res.Register(par.GetStatments())
 			cntrl.ElseCase = &Case{ShouldReturnNull: false,
-				Stmts: stmts}
+				Stmts:    stmts,
+				BaseNode: BaseNode{StartPos: startPos, EndPos: stmts.GetEndPos()},
+			}
+
 			if par.currToken.Type == lexer.TOKEN_END {
 				par.RegisterAdvancement(&res)
 			} else {
@@ -682,6 +685,7 @@ func (par *Parser) ElseExpression() ParserResult {
 			cntrl.ElseCase = &Case{
 				Stmts:            stmt,
 				ShouldReturnNull: false,
+				BaseNode:         BaseNode{StartPos: startPos, EndPos: stmt.GetEndPos()},
 			}
 			if res.Err != nil {
 				return res
@@ -702,7 +706,7 @@ func (par *Parser) ElifElseExpression(startPos *position.Position) ParserResult 
 			return res
 		}
 	} else {
-		cntrl = res.Register(par.ElseExpression())
+		cntrl = res.Register(par.ElseExpression(&par.currToken.Pos))
 		if res.Err != nil {
 			return res
 		}
@@ -712,6 +716,7 @@ func (par *Parser) ElifElseExpression(startPos *position.Position) ParserResult 
 }
 func (par *Parser) FuncExpression() ParserResult {
 	res := ParserResult{}
+	startPos := par.currToken.Pos
 	par.RegisterAdvancement(&res)
 	var funcName lexer.Token
 
@@ -792,6 +797,7 @@ func (par *Parser) FuncExpression() ParserResult {
 			VarNameToken:     funcName,
 			BodyNode:         body,
 			ShouldReturnNull: true,
+			BaseNode:         BaseNode{StartPos: &startPos, EndPos: body.GetEndPos()},
 		})
 	}
 	par.RegisterAdvancement(&res)
@@ -819,6 +825,7 @@ func (par *Parser) FuncExpression() ParserResult {
 		VarNameToken:     funcName,
 		BodyNode:         body,
 		ShouldReturnNull: false,
+		BaseNode:         BaseNode{StartPos: &startPos, EndPos: &par.currToken.EndPos},
 	})
 
 }
@@ -830,6 +837,7 @@ func (par *Parser) FuncExpression() ParserResult {
 //	}
 func (par *Parser) ForExpression() ParserResult {
 	res := ParserResult{}
+	startPos := par.currToken.Pos
 	par.RegisterAdvancement(&res)
 
 	if par.currToken.Type != lexer.TOKEN_IDENTIFIER {
@@ -915,6 +923,7 @@ func (par *Parser) ForExpression() ParserResult {
 			SkipValueNode:    skipVal,
 			BodyNode:         bodyContent,
 			ShouldReturnNull: true,
+			BaseNode:         BaseNode{StartPos: &startPos, EndPos: &par.currToken.EndPos},
 		})
 
 	}
@@ -930,6 +939,7 @@ func (par *Parser) ForExpression() ParserResult {
 		SkipValueNode:    skipVal,
 		BodyNode:         bodyContent,
 		ShouldReturnNull: false,
+		BaseNode:         BaseNode{StartPos: &startPos, EndPos: bodyContent.GetEndPos()},
 	})
 }
 func (par *Parser) WhileExpression() ParserResult {
