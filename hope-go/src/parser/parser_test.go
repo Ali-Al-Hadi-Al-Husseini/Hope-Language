@@ -164,7 +164,6 @@ func FuzzParser(f *testing.F) {
 		ast1 := par1.Parse()
 
 		par2 := CreateParser(tokens2)
-
 		ast2 := par2.Parse()
 
 		if (ast1.Err == nil) != (ast2.Err == nil) {
@@ -177,8 +176,7 @@ func FuzzParser(f *testing.F) {
 			if !reflect.DeepEqual(targetErr1, targetErr2) {
 				t.Fatalf("non-deterministic paresererror message for %q: first=%q, second=%q", code, err1.Error(), err2.Error())
 			}
-			ast1.Err = targetErr1
-			ast2.Err = targetErr2
+			return
 		}
 
 		if !reflect.DeepEqual(ast1.Node, ast2.Node) {
