@@ -28,6 +28,8 @@ type Val interface {
 	not() (Val, error)
 	Copy() Val
 	isTrue() (bool, error)
+	GetStartPos() *position.Position
+	GetEndPos() *position.Position
 	string() string
 }
 type BaseValue struct {
@@ -81,6 +83,13 @@ func (val *BaseValue) or(other Val) (Val, error) {
 func (val *BaseValue) mod(other Val) (Val, error) {
 	return nil, val.IllegalOperation(other)
 }
+func (val *BaseValue) GetEndPos() *position.Position {
+	return val.EndPos
+}
+func (val *BaseValue) GetStartPos() *position.Position {
+	return val.StartPos
+}
+
 func (val *BaseValue) string() string {
 	return "$$$"
 }
@@ -89,6 +98,7 @@ func (val *BaseValue) not() (Val, error) {
 		Name:     "RunTimeError",
 		Details:  "Illegal Operation",
 		StartPos: val.StartPos,
+		EndPos:   val.EndPos,
 	}
 }
 func (val *BaseValue) isTrue() (bool, error) {
@@ -96,6 +106,7 @@ func (val *BaseValue) isTrue() (bool, error) {
 		Name:     "RunTimeError",
 		Details:  "Illegal Operation",
 		StartPos: val.StartPos,
+		EndPos:   val.EndPos,
 	}
 }
 
@@ -104,7 +115,7 @@ func (val *BaseValue) IllegalOperation(other Val) *LangErr.LangError {
 		Name:     "RunTimeError",
 		Details:  "Illegal Operation",
 		StartPos: val.StartPos,
-		// EndPos:   other.EndPos,
+		EndPos:   other.GetEndPos(),
 	}
 }
 func (val *BaseValue) Copy() Val {
@@ -219,7 +230,12 @@ func (hps *hpNumber) div(other Val) (Val, error) {
 		return nil, hps.IllegalOperation(other)
 	}
 	if rhs.Value == 0 {
-		return nil, &LangErr.LangError{Name: "RunTimeError", Details: "Divison By Zero"}
+		return nil, &LangErr.LangError{
+			Name:     "RunTimeError",
+			Details:  "Divison By Zero",
+			StartPos: other.GetStartPos(),
+			EndPos:   other.GetEndPos(),
+		}
 	}
 	numType := "FLOAT"
 
@@ -252,7 +268,12 @@ func (hps *hpNumber) mod(other Val) (Val, error) {
 		return nil, hps.IllegalOperation(other)
 	}
 	if int(rhs.Value) == 0 {
-		return nil, &LangErr.LangError{Name: "RunTimeError", Details: "division by zero"}
+		return nil, &LangErr.LangError{
+			Name:     "RunTimeError",
+			Details:  "division by zero",
+			StartPos: other.GetStartPos(),
+			EndPos:   other.GetEndPos(),
+		}
 	}
 	return &hpNumber{Value: float64(int(hps.Value) % int(rhs.Value)), Type: "INTEGER",
 		BaseValue: BaseValue{Context: hps.Context,
