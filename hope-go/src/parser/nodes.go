@@ -10,14 +10,7 @@ import (
 type Node interface {
 	String() string
 	GetEndPos() *position.Position
-	GetstartPos() *position.Position
-}
-
-type Expr interface {
-	Expr()
-}
-type Stmt interface {
-	Stmt()
+	GetStartPos() *position.Position
 }
 type BaseNode struct {
 	Name     string
@@ -29,7 +22,7 @@ type BaseNode struct {
 func (node *BaseNode) GetEndPos() *position.Position {
 	return node.EndPos
 }
-func (node *BaseNode) GetstartPos() *position.Position {
+func (node *BaseNode) GetStartPos() *position.Position {
 	return node.StartPos
 }
 func (node *BaseNode) String() string {
