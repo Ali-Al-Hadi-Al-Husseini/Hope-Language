@@ -371,12 +371,14 @@ func (inter *Interpreter) visitForNode(node parser.ForNode, context Context) Run
 	if length > int(loopLimit) {
 		length = int(loopLimit)
 	}
+	endPointer := end.Value
+	if !inter.infiniteAllowed && endPointer > float64(inter.loopLimit) {
+		endPointer = float64(inter.loopLimit)
+	}
 	var values []Val
 
-	for forConditon(idxVal.Value, skip.Value, end.Value) {
-		if !inter.infiniteAllowed && loopLimit < 0 {
-			break
-		}
+	for forConditon(idxVal.Value, skip.Value, endPointer) {
+
 		currVal := res.Register(inter.Visit(node.BodyNode, context))
 		if res.ShouldReturn() && res.ShouldBreak == false && res.ShouldContinue == false {
 			return res
@@ -385,13 +387,11 @@ func (inter *Interpreter) visitForNode(node parser.ForNode, context Context) Run
 			break
 		}
 		idxVal.Value += skip.Value
-
 		if res.ShouldContinue {
 			continue
 		}
 
 		values = append(values, currVal)
-		loopLimit -= 1
 	}
 	if node.ShouldReturnNull {
 		return res.success(&hpNumber{Type: "NULL", Value: 0})
