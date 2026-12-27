@@ -373,9 +373,18 @@ func (inter *Interpreter) visitForNode(node parser.ForNode, context Context) Run
 		length = int(loopLimit)
 	}
 	endPointer := end.Value
-	if !inter.infiniteAllowed && endPointer > float64(inter.loopLimit) {
-		endPointer = float64(inter.loopLimit)
+	startPointer := idxVal.Value
+	diff := endPointer - startPointer
+	if !inter.infiniteAllowed {
+		if diff > 0 && diff > float64(loopLimit) {
+			endPointer = startPointer + float64(loopLimit)
+
+		} else if diff < 0 && -diff > float64(loopLimit) {
+			endPointer = startPointer - float64(loopLimit)
+
+		}
 	}
+
 	var values []Val
 
 	for forConditon(idxVal.Value, skip.Value, endPointer) {
