@@ -9,6 +9,8 @@ import (
 
 type Node interface {
 	String() string
+	GetEndPos() *position.Position
+	GetstartPos() *position.Position
 }
 
 type Expr interface {
@@ -24,6 +26,12 @@ type BaseNode struct {
 	EndPos   *position.Position
 }
 
+func (node *BaseNode) GetEndPos() *position.Position {
+	return node.EndPos
+}
+func (node *BaseNode) GetstartPos() *position.Position {
+	return node.StartPos
+}
 func (node *BaseNode) String() string {
 	return fmt.Sprintf("%v__%v", node.Token.String(), node.Name)
 }
