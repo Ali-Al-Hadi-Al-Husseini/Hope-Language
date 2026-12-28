@@ -244,6 +244,9 @@ func (par *Parser) BinOperation(operationFunc func() ParserResult, operations []
 		if res.Err != nil {
 			return res
 		}
+		if _, ok := left.(*FuncDefNode); ok {
+			return *res.Failure(&LangErr.LangError{Name: "RunTimeError", Details: fmt.Sprintf("can perfrom binay operation on type %v", left), StartPos: left.GetStartPos(), EndPos: left.GetEndPos()})
+		}
 		left = &BinOpertaionNode{
 			LeftNode:  left,
 			RightNode: right,
@@ -328,7 +331,9 @@ func (par *Parser) Power() ParserResult {
 		if res.Err != nil {
 			return res
 		}
-
+		if _, ok := left.(*FuncDefNode); ok {
+			return *res.Failure(&LangErr.LangError{Name: "RunTimeError", Details: fmt.Sprintf("can perfrom binay operation on type %v", left), StartPos: left.GetStartPos(), EndPos: left.GetEndPos()})
+		}
 		left = &BinOpertaionNode{
 			LeftNode:  left,
 			RightNode: right,
