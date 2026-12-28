@@ -13,13 +13,14 @@ import (
 )
 
 var GlobalConsts = map[string]Val{
-	"true":    &hpNumber{Value: 1, Type: "BOOL"},
-	"True":    &hpNumber{Value: 1, Type: "BOOL"},
-	"False":   &hpNumber{Value: 0, Type: "BOOL"},
-	"false":   &hpNumber{Value: 0, Type: "BOOL"},
-	"null":    &hpNumber{Value: 0, Type: "NULL"},
-	"print":   &builtInFunc{hpFunction: hpFunction{Name: "print"}, Execute: excutePrint},
-	"println": &builtInFunc{hpFunction: hpFunction{Name: "print"}, Execute: excutePrintln},
+	"true":      &hpNumber{Value: 1, Type: "BOOL"},
+	"True":      &hpNumber{Value: 1, Type: "BOOL"},
+	"False":     &hpNumber{Value: 0, Type: "BOOL"},
+	"false":     &hpNumber{Value: 0, Type: "BOOL"},
+	"null":      &hpNumber{Value: 0, Type: "NULL"},
+	"print":     &builtInFunc{hpFunction: hpFunction{Name: "print"}, Execute: excutePrint},
+	"println":   &builtInFunc{hpFunction: hpFunction{Name: "print"}, Execute: excutePrintln},
+	"input_int": &builtInFunc{hpFunction: hpFunction{Name: "input_int"}, Execute: execiteInputInt},
 }
 
 func CreateInterPreter() Interpreter {
@@ -641,7 +642,8 @@ func (inter *Interpreter) visitCallNode(node parser.CallNode, context Context) R
 		funcVal = *value
 
 	case *builtInFunc:
-		value.Execute(argVals, context)
+		newVal := value.Execute(argVals, context, node.NodeToCall.GetStartPos(), node.NodeToCall.GetEndPos())
+		res.Register(newVal)
 		return res
 
 	default:
@@ -669,25 +671,22 @@ func (inter *Interpreter) visitCallNode(node parser.CallNode, context Context) R
 			val = context.Table.Symbols["1!!RecursionLimit"]
 		}
 
-		numVal, isnum := val.(*hpNumber)
+		recursionNum, isnum := val.(*hpNumber)
 		if !isnum {
 			return res.failure(&LangErr.LangError{
 				Name:     "RunTimeError",
 				Details:  "Recursion Limit is set to None number value",
 				StartPos: node.NodeToCall.GetStartPos(),
 				EndPos:   node.NodeToCall.GetEndPos()})
-		} else if numVal.Value == 0 {
+		} else if recursionNum.Value <= 0 {
 			return res.failure(&LangErr.LangError{
 				Name:     "RunTimeError",
 				Details:  "Recursion Limit is reached",
 				StartPos: node.NodeToCall.GetStartPos(),
 				EndPos:   node.NodeToCall.GetEndPos()})
 		}
-		newVal, err := performBinOp(lexer.Token{Type: lexer.TOKEN_MINUS}, val, &hpNumber{Value: float64(1), Type: lexer.TOKEN_INT, BaseValue: BaseValue{StartPos: pos_0, EndPos: pos_0}})
-		if err != nil {
-			return res.failure(err)
-		}
-		newContext.Table.Symbols["1!!RecursionLimit"] = newVal
+		recursionNum.Value -= 1
+
 	}
 	res.Register(funcVal.checkAndPopulateArgs(argVals, newContext))
 	if res.ShouldReturn() {
@@ -762,7 +761,9 @@ func performBinOp(token lexer.Token, left Val, right Val) (Val, error) {
 	}
 	return val, err
 }
-func excutePrint(args []Val, context Context) {
+func excutePrint(args []Val, context Context, startPos, endPos *position.Position) RuntimeResult {
+	res := RuntimeResult{}
+
 	for _, arg := range args {
 		if arg == nil {
 			fmt.Print("<nil>")
@@ -770,13 +771,16 @@ func excutePrint(args []Val, context Context) {
 		}
 		_, rawVal, found := strings.Cut(arg.string(), ":")
 		if !found {
-			fmt.Println("No colon found:", arg.string())
-			return
+			return res.failure(&LangErr.LangError{Name: "RunTimeError", Details: fmt.Sprintf("%v is not printable", arg), StartPos: startPos, EndPos: endPos})
 		}
 		fmt.Print(rawVal)
+
 	}
+	return res.success(&hpNumber{Value: 0, Type: "<nil>"})
 }
-func excutePrintln(args []Val, context Context) {
+func excutePrintln(args []Val, context Context, startPos, endPos *position.Position) RuntimeResult {
+	res := RuntimeResult{}
+
 	for _, arg := range args {
 		if arg == nil {
 			fmt.Println("<nil>")
@@ -784,9 +788,29 @@ func excutePrintln(args []Val, context Context) {
 		}
 		_, rawVal, found := strings.Cut(arg.string(), ":")
 		if !found {
-			fmt.Println("No colon found:", arg.string())
-			return
+			return res.failure(&LangErr.LangError{Name: "RunTimeError", Details: fmt.Sprintf("%v is not printable", arg), StartPos: startPos, EndPos: endPos})
 		}
 		fmt.Println(rawVal)
 	}
+	return res.success(&hpNumber{Value: 0, Type: "<nil>"})
+}
+
+func execiteInputInt(args []Val, context Context, startPos, endPos *position.Position) RuntimeResult {
+	res := RuntimeResult{}
+
+	if len(args) > 1 {
+		return res.failure(&LangErr.LangError{Name: "RunTimeError", Details: fmt.Sprintf("expected one argument found %d", len(args)), StartPos: startPos, EndPos: endPos})
+	}
+	var input int
+	output, ok := args[0].(*hpString)
+	if !ok {
+		return res.failure(&LangErr.LangError{Name: "RunTimeError", Details: fmt.Sprintf("expected argument to be string found %v", args[0]), StartPos: startPos, EndPos: endPos})
+	}
+	fmt.Print(output.Value)
+	_, err := fmt.Scanln(&input)
+	if err != nil {
+		return res.failure(&LangErr.LangError{Name: "RunTimeError", Details: "expected int as input invalid input", StartPos: startPos, EndPos: endPos})
+	}
+
+	return res.success(&hpNumber{Value: float64(input), Type: "INTEGER"})
 }
