@@ -91,7 +91,7 @@ func (fun *hpFunction) string() string {
 }
 
 type builtInFunc struct {
-	Execute func(args []Val, context Context)
+	Execute func(args []Val, context Context, startPos, endPos *position.Position) RuntimeResult
 	hpFunction
 }
 
