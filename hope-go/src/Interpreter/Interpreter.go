@@ -20,7 +20,7 @@ var GlobalConsts = map[string]Val{
 	"null":      &hpNumber{Value: 0, Type: "NULL"},
 	"print":     &builtInFunc{hpFunction: hpFunction{Name: "print"}, Execute: excutePrint},
 	"println":   &builtInFunc{hpFunction: hpFunction{Name: "print"}, Execute: excutePrintln},
-	"input_int": &builtInFunc{hpFunction: hpFunction{Name: "input_int"}, Execute: execiteInputInt},
+	"input_num": &builtInFunc{hpFunction: hpFunction{Name: "input_num"}, Execute: execiteInputNum},
 }
 
 func CreateInterPreter() Interpreter {
@@ -643,8 +643,7 @@ func (inter *Interpreter) visitCallNode(node parser.CallNode, context Context) R
 
 	case *builtInFunc:
 		newVal := value.Execute(argVals, context, node.NodeToCall.GetStartPos(), node.NodeToCall.GetEndPos())
-		res.Register(newVal)
-		return res
+		return res.success(res.Register(newVal))
 
 	default:
 		return res.failure(&LangErr.LangError{
@@ -776,7 +775,7 @@ func excutePrint(args []Val, context Context, startPos, endPos *position.Positio
 		fmt.Print(rawVal)
 
 	}
-	return res.success(&hpNumber{Value: 0, Type: "<nil>"})
+	return res.success(&hpNumber{Value: 0, Type: "NULL"})
 }
 func excutePrintln(args []Val, context Context, startPos, endPos *position.Position) RuntimeResult {
 	res := RuntimeResult{}
@@ -792,16 +791,16 @@ func excutePrintln(args []Val, context Context, startPos, endPos *position.Posit
 		}
 		fmt.Println(rawVal)
 	}
-	return res.success(&hpNumber{Value: 0, Type: "<nil>"})
+	return res.success(&hpNumber{Value: 0, Type: "NULL"})
 }
 
-func execiteInputInt(args []Val, context Context, startPos, endPos *position.Position) RuntimeResult {
+func execiteInputNum(args []Val, context Context, startPos, endPos *position.Position) RuntimeResult {
 	res := RuntimeResult{}
 
 	if len(args) > 1 {
 		return res.failure(&LangErr.LangError{Name: "RunTimeError", Details: fmt.Sprintf("expected one argument found %d", len(args)), StartPos: startPos, EndPos: endPos})
 	}
-	var input int
+	var input float64
 	output, ok := args[0].(*hpString)
 	if !ok {
 		return res.failure(&LangErr.LangError{Name: "RunTimeError", Details: fmt.Sprintf("expected argument to be string found %v", args[0]), StartPos: startPos, EndPos: endPos})
@@ -812,5 +811,5 @@ func execiteInputInt(args []Val, context Context, startPos, endPos *position.Pos
 		return res.failure(&LangErr.LangError{Name: "RunTimeError", Details: "expected int as input invalid input", StartPos: startPos, EndPos: endPos})
 	}
 
-	return res.success(&hpNumber{Value: float64(input), Type: "INTEGER"})
+	return res.success(&hpNumber{Value: float64(input), Type: "FLOAT"})
 }
