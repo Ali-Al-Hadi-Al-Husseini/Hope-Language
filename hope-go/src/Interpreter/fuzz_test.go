@@ -11,33 +11,33 @@ import (
 	"github.com/Ali-Al-Hadi-Al-Husseini/Hope-Language/hope-go/src/parser"
 )
 
-const (
-	maxFuzzInputBytes = 256
-	maxOpRun          = 16
-	fuzzMaxSteps      = 10_000
-)
+// const (
+// 	maxFuzzInputBytes = 256
+// 	// maxOpRun          = 16
+// 	// fuzzMaxSteps      = 10_000
+// )
 
-func shouldSkipFuzzInput(code string) bool {
-	if len(code) == 0 || len(code) > maxFuzzInputBytes {
-		return true
-	}
+// func shouldSkipFuzzInput(code string) bool {
+// 	if len(code) == 0 || len(code) > maxFuzzInputBytes {
+// 		return true
+// 	}
 
-	opRun := 0
-	for i := 0; i < len(code); i++ {
-		switch code[i] {
-		case '+', '-', '!', '~', '(', '[', '{':
-			opRun++
-			if opRun > maxOpRun {
-				return true
-			}
-		case ' ', '\t', '\r', '\n':
-			// Keep counting across whitespace so "+ + + +" can't bypass the cap.
-		default:
-			opRun = 0
-		}
-	}
-	return false
-}
+// 	opRun := 0
+// 	for i := 0; i < len(code); i++ {
+// 		switch code[i] {
+// 		case '+', '-', '!', '~', '(', '[', '{':
+// 			opRun++
+// 			if opRun > maxOpRun {
+// 				return true
+// 			}
+// 		case ' ', '\t', '\r', '\n':
+// 			// Keep counting across whitespace so "+ + + +" can't bypass the cap.
+// 		default:
+// 			opRun = 0
+// 		}
+// 	}
+// 	return false
+// }
 
 func FuzzInterpreter(f *testing.F) {
 	caseGroups := [][]testCase{funcCases, logicalCases, loopCases, varCases, ArthmeticCases, ControlFlowCases}
@@ -73,9 +73,9 @@ func FuzzInterpreter(f *testing.F) {
 
 func fuzzRunner(t *testing.T, code string) {
 	// t.Parallel()
-	if shouldSkipFuzzInput(code) {
-		return
-	}
+	// if shouldSkipFuzzInput(code) {
+	// 	return
+	// }
 	t.Logf("fuzz input: %q", code)
 	lex1 := lexer.CreateLexer("test.hope", code)
 	tokens1, err1 := lex1.Tokenize()
@@ -194,7 +194,7 @@ func compareVals(val1, val2 Val) bool {
 	return true
 }
 
-var fuzzSem = make(chan struct{}, 4)
+// var fuzzSem = make(chan struct{}, 4)
 
 // func timedRunner(t *testing.T, code string) {
 // 	if shouldSkipFuzzInput(code) {
