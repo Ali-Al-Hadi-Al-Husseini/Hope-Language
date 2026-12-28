@@ -3,6 +3,7 @@ package interpreter
 import (
 	"fmt"
 	"math"
+	"strconv"
 	"strings"
 
 	"github.com/Ali-Al-Hadi-Al-Husseini/Hope-Language/hope-go/src/LangErr"
@@ -416,12 +417,20 @@ func (hps *hpNumber) string() string {
 
 	case "BOOL":
 		resStr = fmt.Sprintf("BOOL:%t", numToBool(hps.Value))
+	case "FLOAT":
+		resStr = "FLOAT:" + formatFloat(hps.Value)
 	default:
 		resStr = fmt.Sprintf("%s:%d", hps.Type, int(hps.Value))
 
 	}
 
 	return resStr
+}
+func formatFloat(f float64) string {
+	s := strconv.FormatFloat(f, 'f', 10, 64)
+	s = strings.TrimRight(s, "0")
+	s = strings.TrimRight(s, ".")
+	return s
 }
 func (hps *hpNumber) Copy(start, end *position.Position) Val {
 	if hps == nil {
