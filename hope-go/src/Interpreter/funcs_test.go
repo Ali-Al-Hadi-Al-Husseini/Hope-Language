@@ -49,6 +49,19 @@ var funcCases = []testCase{
         let z = add(0)  + 1
                 `, []string{"func:add(a)", "FLOAT:1"}, nil},
 
+	{`
+        func get_solution_1 (a,b,c) >> (-b + ((b ^ 2) - (4 * a * c)) ^ (0.5) ) / (2 * a)
+        func get_solution_2 (a,b,c) >> (-b - ((b ^ 2) - (4 * a * c)) ^ (0.5) ) / (2 * a)
+
+
+        let a = 2
+        let b = -7
+        let c = 3
+
+        let x = get_solution_1(a,b,c)
+        let y = get_solution_2(a,b,c)
+        `, []string{"func:get_solution_1(a,b,c)", "func:get_solution_2(a,b,c)", "INTEGER:2", "INTEGER:-7", "INTEGER:3", "FLOAT:3", "FLOAT:0.5"}, nil},
+
 	{`func add (a) >> 
         if a == 0 >> return 0
         return 1 + add(a -1)

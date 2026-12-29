@@ -23,6 +23,12 @@ var loopCases = []testCase{
 	            <<
 	            i
 	            `, []string{"INTEGER:0", "<nil>", "INTEGER:5"}, nil},
+	{`
+	for i = 1 -> 5 >> 
+    	for i = 1 -> 6 >> print(i)
+	<< 
+	            `, []string{"<nil>"}, nil},
+
 	{`let counter = 0
 	            for i = 0 -> 10 >>
 	                if i == 5 | i == 7 >> continue
