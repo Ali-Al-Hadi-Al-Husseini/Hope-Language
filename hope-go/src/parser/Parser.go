@@ -741,10 +741,6 @@ func (par *Parser) ElseExpression(startPos *position.Position) ParserResult {
 				ShouldReturnNull: false,
 				BaseNode:         BaseNode{StartPos: startPos, EndPos: stmt.GetEndPos()},
 			}
-			if res.Err != nil {
-				return res
-			}
-
 		}
 	}
 	return *res.Succses(&cntrl)
