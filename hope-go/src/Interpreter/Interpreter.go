@@ -365,11 +365,12 @@ func (inter *Interpreter) visitForNode(node parser.ForNode, context Context) Run
 		})
 	}
 	val, ok := context.Table.Get("123LoopLimit")
+	// var loopLimitVal hpNumber
 	if !ok {
 		context.Table.Set("123LoopLimit", &hpNumber{Value: 0})
 	} else {
-		num, _ := val.(*hpNumber)
-		inter.loopLimit -= int(num.Value)
+		loopLimitVal, _ := val.(*hpNumber)
+		inter.loopLimit -= int(loopLimitVal.Value)
 	}
 
 	loopLimit := int64(inter.loopLimit)
@@ -433,6 +434,7 @@ func (inter *Interpreter) visitForNode(node parser.ForNode, context Context) Run
 		startPointer += skipVal
 		idxVal.Value = float64(startPointer)
 		context.Table.Set("123LoopLimit", &hpNumber{Value: float64(used)})
+		//loopLimitVal.Value = float64(used)
 		if res.ShouldContinue {
 			continue
 		}
@@ -645,6 +647,9 @@ func (inter *Interpreter) visitCallNode(node parser.CallNode, context Context) R
 
 	case *builtInFunc:
 		newVal := value.Execute(argVals, context, node.NodeToCall.GetStartPos(), node.NodeToCall.GetEndPos())
+		if newVal.Err != nil {
+			return res.failure(newVal.Err)
+		}
 		return res.success(res.Register(newVal))
 
 	default:
@@ -766,34 +771,37 @@ func excutePrint(args []Val, context Context, startPos, endPos *position.Positio
 	res := RuntimeResult{}
 
 	for _, arg := range args {
-		if arg == nil {
+		argString := arg.string()
+		if arg == nil || argString == "<nil>" {
 			fmt.Print("<nil>")
 			continue
 		}
-		_, rawVal, found := strings.Cut(arg.string(), ":")
+		_, rawVal, found := strings.Cut(argString, ":")
 		if !found {
 			return res.failure(&LangErr.LangError{Name: "RunTimeError", Details: fmt.Sprintf("%v is not printable", arg), StartPos: startPos, EndPos: endPos})
 		}
 		fmt.Print(rawVal)
 
 	}
-	return res.success(&hpNumber{Value: 0, Type: "NULL"})
+	return res.success(&hpNumber{Value: 0, Type: "NULL", BaseValue: BaseValue{StartPos: startPos, EndPos: endPos}})
 }
 func excutePrintln(args []Val, context Context, startPos, endPos *position.Position) RuntimeResult {
 	res := RuntimeResult{}
 
 	for _, arg := range args {
-		if arg == nil {
+		argString := arg.string()
+
+		if arg == nil || argString == "<nil>" {
 			fmt.Println("<nil>")
 			continue
 		}
-		_, rawVal, found := strings.Cut(arg.string(), ":")
+		_, rawVal, found := strings.Cut(argString, ":")
 		if !found {
 			return res.failure(&LangErr.LangError{Name: "RunTimeError", Details: fmt.Sprintf("%v is not printable", arg), StartPos: startPos, EndPos: endPos})
 		}
 		fmt.Println(rawVal)
 	}
-	return res.success(&hpNumber{Value: 0, Type: "NULL"})
+	return res.success(&hpNumber{Value: 0, Type: "NULL", BaseValue: BaseValue{StartPos: startPos, EndPos: endPos}})
 }
 
 func execiteInputNum(args []Val, context Context, startPos, endPos *position.Position) RuntimeResult {
