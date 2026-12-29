@@ -92,6 +92,27 @@ var testCases = []testCase{
 	{"let abc  = 8 ;  >> ", "Expected  '+', '-', '*' , '/'  or any other operation"},
 	{"let a = (1 * 3", "Expected ')' "},
 	{"sub(7,10,1 ", "Expected ',' or ')'"},
+
+	{"while let 12 = 3 >> 7 >> 1", "Expected identifier found INTEGER '12'"},
+	{"while 1 < 2 >> x[0} ", "Expected ']' after index 0"},
+	{"while 1 < 2 >> \n x[0}  \n ", "Expected ']' after index 0"},
+	{"while 1 < 2 >> \n x[0]  \n ", "Expected '<<' found EOF '' "},
+
+	{"for i = } -> 5 >> 1 ", "Expected int, float, identifier, '+', '-' , '('  or '[' "},
+	{"for i = 1 -> ] >> x[0} ", "Expected int, float, identifier, '+', '-' , '('  or '[' "},
+	{"for i = 1 -> 5 skip { << 7 ", "Expected int, float, identifier, '+', '-' , '('  or '[' "},
+	{"for i = 1 -> 5 >> x[0} \n  ", "Expected ']' after index 0"},
+	{"for i = 1 -> 5 >> \n  x[0} \n  ", "Expected ']' after index 0"},
+	{"hola()", "ListNode__[IDENTIFIER:hola__var_access_node]"},
+	{"hola({})", "Expected int, float, identifier, '+', '-' , '('  or '[' "},
+	{"hola(1,{})", "Expected int, float, identifier, '+', '-' , '('  or '[' "},
+
+	{"if 1 >>(1,1)", "Expected ')' "},
+	{"11(a,b)", "INTEGER:11__NumberNode is not callable"},
+	{"(})", "Expected int, float, identifier, '+', '-' , '('  or '[' "},
+	{"a += }", "Expected int, float, identifier, '+', '-' , '('  or '[' "},
+	{"a = }", "Expected int, float, identifier, '+', '-' , '('  or '[' "},
+	{"func(a,b)>>; 'hola' << ^ 2 ", "can't perfrom binay operation on type functionDefNode____ListNode__[STRING:hola__StringNode]"},
 }
 
 var fuzzEdgeSeeds = []string{
@@ -210,8 +231,8 @@ func runner(Case testCase, t *testing.T) {
 		var targetErr *LangErr.LangError
 
 		if errors.As(ast.Err, &targetErr) {
-			if !reflect.DeepEqual(targetErr.Details, Case.want) {
-				t.Errorf("Parser(%q) = %v; want %v", targetErr.Details, err, Case.want)
+			if targetErr.Details != Case.want {
+				t.Errorf("ParserError(%q) = %v; want %v", Case.expresion, targetErr.Details, Case.want)
 			}
 		}
 		return
