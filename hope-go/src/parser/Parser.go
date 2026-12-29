@@ -351,8 +351,9 @@ func (par *Parser) Power() ParserResult {
 		if res.Err != nil {
 			return res
 		}
-		if _, ok := left.(*FuncDefNode); ok {
-			return *res.Failure(&LangErr.LangError{Name: "RunTimeError", Details: fmt.Sprintf("can perfrom binay operation on type %v", left), StartPos: left.GetStartPos(), EndPos: left.GetEndPos()})
+		_, ok1 := right.(*FuncDefNode)
+		if _, ok := left.(*FuncDefNode); ok || ok1 {
+			return *res.Failure(&LangErr.LangError{Name: "RunTimeError", Details: fmt.Sprintf("Can't perfrom binay operation on type %v", left), StartPos: left.GetStartPos(), EndPos: left.GetEndPos()})
 		}
 		left = &BinOpertaionNode{
 			LeftNode:  left,
@@ -600,14 +601,14 @@ func (par *Parser) IfElifMaker(keyword string) ParserResult {
 	res := ParserResult{}
 	var cntrl ControlFlow
 
-	if !par.currToken.Matches(lexer.TOKEN_KEYWORD, keyword) {
-		return *res.Failure(&LangErr.LangError{
-			Name:     "InvalidSyntaxErorr",
-			Details:  fmt.Sprintf("Expected %s", keyword),
-			StartPos: &par.currToken.Pos,
-			EndPos:   &par.currToken.EndPos,
-		})
-	}
+	// if !par.currToken.Matches(lexer.TOKEN_KEYWORD, keyword) {
+	// 	return *res.Failure(&LangErr.LangError{
+	// 		Name:     "InvalidSyntaxErorr",
+	// 		Details:  fmt.Sprintf("Expected %s", keyword),
+	// 		StartPos: &par.currToken.Pos,
+	// 		EndPos:   &par.currToken.EndPos,
+	// 	})
+	// }
 	startpos := par.currToken.Pos
 	cntrl.StartPos = &startpos
 
