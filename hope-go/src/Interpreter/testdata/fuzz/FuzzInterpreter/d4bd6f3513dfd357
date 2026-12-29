@@ -1,0 +1,2 @@
+go test fuzz v1
+string("8or A=0->2^7>>-0.-1")

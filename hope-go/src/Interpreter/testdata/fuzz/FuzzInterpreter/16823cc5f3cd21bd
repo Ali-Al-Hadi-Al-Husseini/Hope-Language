@@ -1,0 +1,2 @@
+go test fuzz v1
+string("for A=0->1>>\nfor i=0->7>>i=print(i)<<")

@@ -1,0 +1,2 @@
+go test fuzz v1
+string("func add(a)>>\nif a==0>>return 0\nadd(a-1)\nif a==0>>return 0\nadd(a-1)<<\nadd(70)")

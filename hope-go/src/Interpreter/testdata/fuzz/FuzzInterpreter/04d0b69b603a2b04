@@ -1,0 +1,2 @@
+go test fuzz v1
+string("add=func(a,b)>>add(1,2)\nletz=add(1,2t")

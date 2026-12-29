@@ -1,0 +1,2 @@
+go test fuzz v1
+string("for A=9-99999910->5>>0")

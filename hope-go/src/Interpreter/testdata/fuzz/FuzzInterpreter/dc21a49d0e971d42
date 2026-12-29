@@ -1,0 +1,2 @@
+go test fuzz v1
+string("let i=0\nwhile i<5>> k=  1")
