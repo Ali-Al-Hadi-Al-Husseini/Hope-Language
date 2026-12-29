@@ -24,7 +24,7 @@ var ArthmeticCases = []testCase{
 	{"(1 + 3) - (1 - 7)", []string{"INTEGER:10"}, nil},
 	{"(2 * 6.5) / (2 + 11)", []string{"FLOAT:1"}, nil},
 	{"(2 * 6.5) / (2 + 11) + (1 + 3) - (1 - 7) - 1", []string{"FLOAT:10"}, nil},
-	{"(9 / 3 ) * (1+1.7)", []string{"FLOAT:8"}, nil},
+	{"(9 / 3 ) * (1+1.7)", []string{"FLOAT:8.1"}, nil},
 	{"((9 / 3) / 0 )", []string{}, &LangErr.LangError{Name: "RunTimeError", Details: "Divison By Zero"}},
 	{" 'abc' * 'xyz' ", []string{}, &LangErr.LangError{Name: "RunTimeError", Details: "Illegal Operation"}},
 
