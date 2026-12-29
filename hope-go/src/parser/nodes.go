@@ -64,6 +64,7 @@ func (node *ListAcssesNode) String() string {
 }
 
 type UnaryOperationNode struct {
+	Rep     int
 	OpToken lexer.Token
 	Node    Node
 	BaseNode
