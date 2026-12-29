@@ -15,7 +15,7 @@ type testCase struct {
 	want      string
 }
 
-var testCases = []testCase{
+var ParsertestCases = []testCase{
 
 	{"1.731", "ListNode__[FLOAT:1.731__NumberNode]"},
 	{"123 ", "ListNode__[INTEGER:123__NumberNode]"},
@@ -112,7 +112,27 @@ var testCases = []testCase{
 	{"(})", "Expected int, float, identifier, '+', '-' , '('  or '[' "},
 	{"a += }", "Expected int, float, identifier, '+', '-' , '('  or '[' "},
 	{"a = }", "Expected int, float, identifier, '+', '-' , '('  or '[' "},
-	{"func(a,b)>>; 'hola' << ^ 2 ", "can't perfrom binay operation on type functionDefNode____ListNode__[STRING:hola__StringNode]"},
+	{"func(a,b)>>; 'hola' << ^ 2 ", "Can't perfrom binay operation on type functionDefNode____ListNode__[STRING:hola__StringNode]"},
+	{"func(a,b)>>; 'hola' << + 2 ", "Can't perfrom binay operation on type functionDefNode____ListNode__[STRING:hola__StringNode]"},
+
+	{"++++++a", "ListNode__[(PLUS, IDENTIFIER:a__var_access_node)]"},
+	{"not }", "Expected int, float, identifier, '+', '-' , '('  or '[' "},
+
+	{"------a", "ListNode__[(MINUS, IDENTIFIER:a__var_access_node)]"},
+	{"!!!!!a", "ListNode__[(NOT, (NOT, (NOT, (NOT, (NOT, IDENTIFIER:a__var_access_node)))))]"},
+	{"not not not a", "ListNode__[(KEYWORD:not, IDENTIFIER:a__var_access_node)]"},
+
+	{"\n \n \n  let a =  \n 1 \n ", "ListNode__[IDENTIFIER:a__var_assign_node]"},
+	{"return  \n  ", "ListNode__[__ReturnNode__]"},
+	{"if ) >> 1 ", "Expected int, float, identifier, '+', '-' , '('  or '[' "},
+	{"if 1 > 2  >> \n }  << ", "Expected int, float, identifier, '+', '-' , '('  or '[' "},
+	{"if 1 > 2  >> \n 1 \n elif } >>    << ", "Expected int, float, identifier, '+', '-' , '('  or '[' "},
+	{`if 1 > 2  >> 1 elif } >>    }
+		<< `, "Expected int, float, identifier, '+', '-' , '('  or '[' "},
+
+	{"if 1 > 2  >> \n 1  \n  ", "ListNode__[[(( INTEGER:2__NumberNode GT INTEGER:1__NumberNode ), ListNode__[INTEGER:1__NumberNode], false)]__<nil>__IfNode]"},
+	{"if 1 > 2  >> \n 1  \n <<", "ListNode__[[(( INTEGER:2__NumberNode GT INTEGER:1__NumberNode ), ListNode__[INTEGER:1__NumberNode], false)]__<nil>__IfNode]"},
+	{"a +", "Expected int, float, identifier, '+', '-' , '('  or '[' "},
 }
 
 var fuzzEdgeSeeds = []string{
@@ -155,7 +175,7 @@ var fuzzEdgeSeeds = []string{
 }
 
 func FuzzParser(f *testing.F) {
-	for _, tc := range testCases {
+	for _, tc := range ParsertestCases {
 		f.Add(tc.expresion)
 	}
 	for _, seed := range fuzzEdgeSeeds {
@@ -210,7 +230,7 @@ func FuzzParser(f *testing.F) {
 func TestParser(t *testing.T) {
 
 	fmt.Println("started Testing")
-	for i, Case := range testCases {
+	for i, Case := range ParsertestCases {
 		name := fmt.Sprintf("case_%02d", i)
 		t.Run(name, func(t *testing.T) {
 			runner(Case, t)
