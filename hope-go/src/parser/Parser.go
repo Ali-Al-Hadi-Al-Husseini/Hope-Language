@@ -268,9 +268,15 @@ func (par *Parser) ComparisonExpression() ParserResult {
 		if res.Err != nil {
 			return res
 		}
+		factorNode, isUnary := node.(*UnaryOperationNode)
+		if isUnary && factorNode.OpToken.Type == opToken.Type {
+			factorNode.Rep += 1
+			return *res.Succses(factorNode)
+		}
 		return *res.Succses(&UnaryOperationNode{
 			OpToken:  opToken,
 			Node:     node,
+			Rep:      1,
 			BaseNode: BaseNode{StartPos: &opToken.Pos, EndPos: node.GetStartPos()},
 		})
 
@@ -301,8 +307,21 @@ func (par *Parser) Factor() ParserResult {
 		if res.Err != nil {
 			return res
 		}
+		factorNode, isUnary := factor.(*UnaryOperationNode)
+		if isUnary && factorNode.OpToken.Type == token.Type {
+
+			switch factorNode.OpToken.Type {
+			case lexer.TOKEN_PLUS:
+				return *res.Succses(factor)
+			case lexer.TOKEN_MINUS:
+				factorNode.Rep += 1
+				return *res.Succses(factorNode)
+
+			}
+		}
 		return *res.Succses(
 			&UnaryOperationNode{
+				Rep:      1,
 				OpToken:  token,
 				Node:     factor,
 				BaseNode: BaseNode{StartPos: &token.Pos, EndPos: factor.GetEndPos()},
