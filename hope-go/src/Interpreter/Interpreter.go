@@ -240,10 +240,12 @@ func (inter *Interpreter) visitUnaryOperationNode(node parser.UnaryOperationNode
 	}
 	var err error
 
-	if node.OpToken.Type == lexer.TOKEN_MINUS {
+	if node.OpToken.Type == lexer.TOKEN_MINUS && node.Rep%2 != 0 {
+
 		num, err = num.mul(&hpNumber{Value: -1, Type: lexer.TOKEN_INT, BaseValue: BaseValue{StartPos: &node.OpToken.Pos, EndPos: &node.OpToken.EndPos}})
-	} else if node.OpToken.Matches(lexer.TOKEN_KEYWORD, "not") {
+	} else if node.OpToken.Matches(lexer.TOKEN_KEYWORD, "not") && node.Rep%2 != 0 {
 		num, err = num.not()
+
 	}
 	if err != nil {
 		return res.failure(err)
