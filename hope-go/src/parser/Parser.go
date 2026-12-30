@@ -236,6 +236,8 @@ func (par *Parser) BinOperation(operationFunc func() ParserResult, operations []
 	if res.Err != nil {
 		return res
 	}
+
+	// check for currToken against the provided list of  operations
 	for {
 		matched := false
 
@@ -271,33 +273,36 @@ func (par *Parser) BinOperation(operationFunc func() ParserResult, operations []
 			BaseNode:  BaseNode{StartPos: left.GetStartPos(), EndPos: right.GetEndPos()},
 		}
 	}
-
+	// return left by it self if there is no opreation from current operation list
 	return *res.Succses(left)
 }
 
 func (par *Parser) ComparisonExpression() ParserResult {
 	res := ParserResult{}
 
-	if par.currToken.Matches(lexer.TOKEN_KEYWORD, "not") {
-		opToken := par.currToken
-		par.RegisterAdvancement(&res)
-		node := res.Register((par.ComparisonExpression()))
-		if res.Err != nil {
-			return res
-		}
-		factorNode, isUnary := node.(*UnaryOperationNode)
-		if isUnary && factorNode.OpToken.Type == opToken.Type {
-			factorNode.Rep += 1
-			return *res.Succses(factorNode)
-		}
-		return *res.Succses(&UnaryOperationNode{
-			OpToken:  opToken,
-			Node:     node,
-			Rep:      1,
-			BaseNode: BaseNode{StartPos: &opToken.Pos, EndPos: node.GetStartPos()},
-		})
+	// if par.currToken.Matches(lexer.TOKEN_KEYWORD, "not") {
+	// 	opToken := par.currToken
+	// 	par.RegisterAdvancement(&res)
+	// 	node := res.Register((par.ComparisonExpression()))
+	// 	if res.Err != nil {
+	// 		return res
+	// 	}
+	// 	// check if parsed node is also a UnaryOperationNode
+	// 	// and also check if it has same operation as the current operation
+	// 	// to merge them into one UnaryOperationNode adn increment it by one
+	// 	factorNode, isUnary := node.(*UnaryOperationNode)
+	// 	if isUnary && factorNode.OpToken.Type == opToken.Type {
+	// 		factorNode.Rep += 1
+	// 		return *res.Succses(factorNode)
+	// 	}
+	// 	return *res.Succses(&UnaryOperationNode{
+	// 		OpToken:  opToken,
+	// 		Node:     node,
+	// 		Rep:      1,
+	// 		BaseNode: BaseNode{StartPos: &opToken.Pos, EndPos: node.GetStartPos()},
+	// 	})
 
-	}
+	// }
 	node := res.Register(par.BinOperation(par.ArithmeticExpression, []string{lexer.TOKEN_EE, lexer.TOKEN_NE, lexer.TOKEN_LT, lexer.TOKEN_GT, lexer.TOKEN_GTE, lexer.TOKEN_LTE}))
 	if res.Err != nil {
 		return *res.Failure(res.Err)
@@ -314,11 +319,16 @@ func (par *Parser) ComparisonExpression() ParserResult {
 func (par *Parser) ArithmeticExpression() ParserResult {
 	return par.BinOperation(par.Term, []string{lexer.TOKEN_PLUS, lexer.TOKEN_MINUS})
 }
+
 func (par *Parser) Factor() ParserResult {
 	res := ParserResult{}
 	token := par.currToken
 
-	if par.currToken.Type == lexer.TOKEN_PLUS || par.currToken.Type == lexer.TOKEN_MINUS || par.currToken.Type == lexer.TOKEN_NOT {
+	isPlusOrMinus := par.currToken.Type == lexer.TOKEN_PLUS || par.currToken.Type == lexer.TOKEN_MINUS
+	isNot := par.currToken.Type == lexer.TOKEN_NOT || par.currToken.Matches(lexer.TOKEN_KEYWORD, "not")
+	isUnaryOp := isPlusOrMinus || isNot
+
+	if isUnaryOp {
 		par.RegisterAdvancement(&res)
 		factor := res.Register(par.Factor())
 		if res.Err != nil {
@@ -333,6 +343,11 @@ func (par *Parser) Factor() ParserResult {
 			case lexer.TOKEN_MINUS:
 				factorNode.Rep += 1
 				return *res.Succses(factorNode)
+			default:
+				if factorNode.OpToken.Type == lexer.TOKEN_NOT || factorNode.OpToken.Matches(lexer.TOKEN_KEYWORD, "not") {
+					factorNode.Rep += 1
+					return *res.Succses(factorNode)
+				}
 
 			}
 		}
