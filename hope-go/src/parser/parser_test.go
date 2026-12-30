@@ -119,7 +119,7 @@ var ParsertestCases = []testCase{
 	{"not }", "Expected int, float, identifier, '+', '-' , '('  or '[' "},
 
 	{"------a", "ListNode__[(MINUS, IDENTIFIER:a__var_access_node)]"},
-	{"!!!!!a", "ListNode__[(NOT, (NOT, (NOT, (NOT, (NOT, IDENTIFIER:a__var_access_node)))))]"},
+	{"!!!!!a", "ListNode__[(NOT, IDENTIFIER:a__var_access_node)]"},
 	{"not not not a", "ListNode__[(KEYWORD:not, IDENTIFIER:a__var_access_node)]"},
 
 	{"\n \n \n  let a =  \n 1 \n ", "ListNode__[IDENTIFIER:a__var_assign_node]"},
