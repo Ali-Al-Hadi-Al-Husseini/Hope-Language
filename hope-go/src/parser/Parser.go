@@ -277,8 +277,10 @@ func (par *Parser) BinOperation(operationFunc func() ParserResult, operations []
 	return *res.Succses(left)
 }
 
+// ComparisonExpression: passes to binOperation operation func as ArithmeticExpression
+// and comparison operation as operation list
 func (par *Parser) ComparisonExpression() ParserResult {
-	res := ParserResult{}
+	// res := ParserResult{}
 
 	// if par.currToken.Matches(lexer.TOKEN_KEYWORD, "not") {
 	// 	opToken := par.currToken
@@ -303,19 +305,21 @@ func (par *Parser) ComparisonExpression() ParserResult {
 	// 	})
 
 	// }
-	node := res.Register(par.BinOperation(par.ArithmeticExpression, []string{lexer.TOKEN_EE, lexer.TOKEN_NE, lexer.TOKEN_LT, lexer.TOKEN_GT, lexer.TOKEN_GTE, lexer.TOKEN_LTE}))
-	if res.Err != nil {
-		return *res.Failure(res.Err)
-		// &LangErr.LangError{
-		// 	Name:     "InvalidSyntaxErorr",
-		// 	Details:  "Expected int, float, identifier, keyword, function call, '+', '-' , '(' , '[' or 'not' ",
-		// 	StartPos: &par.currToken.Pos,
-		// 	EndPos:   &par.currToken.EndPos,
-		// }
-	}
-	return *res.Succses(node)
+	// node := res.Register()
+	// if res.Err != nil {
+	// 	return *res.Failure(res.Err)
+	// 	// &LangErr.LangError{
+	// 	// 	Name:     "InvalidSyntaxErorr",
+	// 	// 	Details:  "Expected int, float, identifier, keyword, function call, '+', '-' , '(' , '[' or 'not' ",
+	// 	// 	StartPos: &par.currToken.Pos,
+	// 	// 	EndPos:   &par.currToken.EndPos,
+	// 	// }
+	// }
+	return par.BinOperation(par.ArithmeticExpression, []string{lexer.TOKEN_EE, lexer.TOKEN_NE, lexer.TOKEN_LT, lexer.TOKEN_GT, lexer.TOKEN_GTE, lexer.TOKEN_LTE})
 }
 
+// ArithmeticExpression: passes to binOperation operation func  as term
+// and + or -  operation as operation list
 func (par *Parser) ArithmeticExpression() ParserResult {
 	return par.BinOperation(par.Term, []string{lexer.TOKEN_PLUS, lexer.TOKEN_MINUS})
 }
