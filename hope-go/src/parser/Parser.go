@@ -126,12 +126,12 @@ func (par *Parser) GetStatments() ParserResult {
 }
 
 // statement: "return" [expr] | "continue" | "break" | expr
+// checks if we have a statment return, continue or  break
+// if there is no stament then it  checks if an   expression exists
 func (par *Parser) statement() ParserResult {
 	res := ParserResult{}
 	startPos := par.currToken.Pos
 
-	// checks if we have a statment return, continue or  break
-	// if there is no stament and checks if an  expression exists
 	if par.currToken.Matches(lexer.TOKEN_KEYWORD, "return") {
 		par.RegisterAdvancement(&res)
 		res.reverseCount = 0
@@ -166,9 +166,13 @@ func (par *Parser) statement() ParserResult {
 	return *res.Succses(expr)
 }
 
+// Expression: "let" IDENT "=" expr | comparison {("and" | "or") comparison}
+// checks for a keyword let and create var assign node
+// if keyword let doesn't exist it check for a binay operation
 func (par *Parser) Expression() ParserResult {
 	res := ParserResult{}
 
+	// advanced on all \n or ;
 	for par.currToken.Type == lexer.TOKEN_NEWLINE {
 		par.RegisterAdvancement(&res)
 	}
@@ -209,6 +213,7 @@ func (par *Parser) Expression() ParserResult {
 			BaseNode:  BaseNode{StartPos: &varName.Pos, EndPos: expr.GetEndPos()},
 		})
 	}
+
 	node := res.Register(par.BinOperation(par.ComparisonExpression, []string{"and", "or"}))
 	if res.Err != nil {
 		return *res.Failure(res.Err)
@@ -222,6 +227,9 @@ func (par *Parser) Expression() ParserResult {
 	return *res.Succses(node)
 }
 
+// BinOperation parses a left-associative chain of operationFunc operands
+// joined by any of the given operators (token types or keywords).
+// Parses left anf if there is a operation token then parses right and create a BinOpertaionNode
 func (par *Parser) BinOperation(operationFunc func() ParserResult, operations []string) ParserResult {
 	res := ParserResult{}
 	left := res.Register(operationFunc())
@@ -337,42 +345,43 @@ func (par *Parser) Factor() ParserResult {
 			})
 	}
 
-	return par.Power()
+	return par.Call()
 }
 
 func (par *Parser) Term() ParserResult {
-	return par.BinOperation(par.Factor, []string{lexer.TOKEN_MUL, lexer.TOKEN_DIV, lexer.TOKEN_MODULE})
+	return par.BinOperation(par.Factor, []string{lexer.TOKEN_MUL, lexer.TOKEN_DIV, lexer.TOKEN_MODULE, lexer.TOKEN_POW})
 
 }
-func (par *Parser) Power() ParserResult {
-	res := ParserResult{}
-	left := res.Register(par.Call())
-	if res.Err != nil {
-		return res
-	}
 
-	if par.currToken.Type == lexer.TOKEN_POW {
+// func (par *Parser) Power() ParserResult {
+// 	res := ParserResult{}
+// 	left := res.Register(par.Call())
+// 	if res.Err != nil {
+// 		return res
+// 	}
 
-		opToken := par.currToken
-		par.RegisterAdvancement(&res)
-		right := res.Register(par.Factor())
-		if res.Err != nil {
-			return res
-		}
-		_, ok1 := right.(*FuncDefNode)
-		if _, ok := left.(*FuncDefNode); ok || ok1 {
-			return *res.Failure(&LangErr.LangError{Name: "RunTimeError", Details: fmt.Sprintf("Can't perfrom binay operation on type %v", left), StartPos: left.GetStartPos(), EndPos: left.GetEndPos()})
-		}
-		left = &BinOpertaionNode{
-			LeftNode:  left,
-			RightNode: right,
-			Operation: opToken,
-			BaseNode:  BaseNode{StartPos: left.GetStartPos(), EndPos: right.GetEndPos()},
-		}
-	}
+// 	if par.currToken.Type == lexer.TOKEN_POW {
 
-	return *res.Succses(left)
-}
+// 		opToken := par.currToken
+// 		par.RegisterAdvancement(&res)
+// 		right := res.Register(par.Factor())
+// 		if res.Err != nil {
+// 			return res
+// 		}
+// 		_, ok1 := right.(*FuncDefNode)
+// 		if _, ok := left.(*FuncDefNode); ok || ok1 {
+// 			return *res.Failure(&LangErr.LangError{Name: "RunTimeError", Details: fmt.Sprintf("Can't perfrom binay operation on type %v", left), StartPos: left.GetStartPos(), EndPos: left.GetEndPos()})
+// 		}
+// 		left = &BinOpertaionNode{
+// 			LeftNode:  left,
+// 			RightNode: right,
+// 			Operation: opToken,
+// 			BaseNode:  BaseNode{StartPos: left.GetStartPos(), EndPos: right.GetEndPos()},
+// 		}
+// 	}
+
+// 	return *res.Succses(left)
+// }
 
 // atom
 func (par *Parser) Most() ParserResult {
