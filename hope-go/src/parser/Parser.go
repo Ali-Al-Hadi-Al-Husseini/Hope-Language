@@ -8,18 +8,21 @@ import (
 	"github.com/Ali-Al-Hadi-Al-Husseini/Hope-Language/hope-go/src/lexer"
 )
 
+// Parser is a recursive descent parser over the lexer's tokens
 type Parser struct {
 	Tokens    []lexer.Token
 	idx       int
 	currToken lexer.Token
 }
 
+// CreateParser returns a Parser positioned on the first token.
 func CreateParser(tokens []lexer.Token) Parser {
 	par := Parser{Tokens: tokens, idx: -1}
 	par.advance()
 	return par
 }
 
+// advance moves to the next token, staying on the last one at the end
 func (par *Parser) advance() lexer.Token {
 	par.idx += 1
 	if par.idx >= 0 && par.idx < len(par.Tokens) {
@@ -27,6 +30,8 @@ func (par *Parser) advance() lexer.Token {
 	}
 	return par.currToken
 }
+
+// peekNext returns the next token without consuming it
 func (par *Parser) peekNext() lexer.Token {
 	newIdx := par.idx + 1
 	if newIdx < len(par.Tokens)-1 {
@@ -35,11 +40,13 @@ func (par *Parser) peekNext() lexer.Token {
 	return par.Tokens[len(par.Tokens)-1]
 }
 
+// RegisterAdvancement consumes a token and counts it in res
 func (par *Parser) RegisterAdvancement(res *ParserResult) {
 	res.RegisterAdvancement()
 	par.advance()
 }
 
+// reverse rewinds by amount tokens, used for backtracking
 func (par *Parser) reverse(amount int) lexer.Token {
 	par.idx -= amount
 	if par.idx >= 0 && par.idx < len(par.Tokens) {
@@ -48,6 +55,7 @@ func (par *Parser) reverse(amount int) lexer.Token {
 	return par.currToken
 }
 
+// Parse parses the whole program and fails if any tokens are left over
 func (par *Parser) Parse() ParserResult {
 	result := par.GetStatments()
 	if result.Err == nil && par.currToken.Type != lexer.TOKEN_EOF {
@@ -62,11 +70,13 @@ func (par *Parser) Parse() ParserResult {
 	return result
 }
 
+// GetStatments: statements separated by newlines, returned as a ListNode.
 func (par *Parser) GetStatments() ParserResult {
 	res := ParserResult{}
 	stmts := []Node{}
 	startPos := par.currToken.Pos
 
+	// advanced on all \n or ;
 	for par.currToken.Type == lexer.TOKEN_NEWLINE {
 		par.RegisterAdvancement(&res)
 	}
@@ -78,6 +88,7 @@ func (par *Parser) GetStatments() ParserResult {
 	stmts = append(stmts, statement)
 	moreStatements := true
 
+	// check for other statments and appends it to the stmts list
 	for true {
 		newLineCount := 0
 		for par.currToken.Type == lexer.TOKEN_NEWLINE {
@@ -114,10 +125,13 @@ func (par *Parser) GetStatments() ParserResult {
 
 }
 
+// statement: "return" [expr] | "continue" | "break" | expr
 func (par *Parser) statement() ParserResult {
 	res := ParserResult{}
 	startPos := par.currToken.Pos
 
+	// checks if we have a statment return, continue or  break
+	// if there is no stament and checks if an  expression exists
 	if par.currToken.Matches(lexer.TOKEN_KEYWORD, "return") {
 		par.RegisterAdvancement(&res)
 		res.reverseCount = 0
@@ -148,12 +162,6 @@ func (par *Parser) statement() ParserResult {
 	expr := res.Register(par.Expression())
 	if res.Err != nil {
 		return *res.Failure(res.Err)
-		// &LangErr.LangError{
-		// 	Name:     "InvalidSyntaxErorr",
-		// 	Details:  "Expected 'let', int, float, identifier, keyword,  '+', '-' or '(' ",
-		// 	StartPos: &par.currToken.Pos,
-		// 	EndPos:   &par.currToken.Pos,
-		// }
 	}
 	return *res.Succses(expr)
 }
