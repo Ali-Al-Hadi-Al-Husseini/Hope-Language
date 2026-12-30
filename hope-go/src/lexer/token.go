@@ -19,6 +19,7 @@ func (tok *Token) String() string {
 
 }
 
+// mainly used for keywords and to  check if they have the same value adn type
 func (tok Token) Matches(_type string, value string) bool {
 	return tok.Type == _type && tok.Value == value
 }

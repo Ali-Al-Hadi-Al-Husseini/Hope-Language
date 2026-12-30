@@ -1,3 +1,4 @@
+// Package lexer turns Hope source code into a stream of tokens.
 package lexer
 
 import (
@@ -7,6 +8,7 @@ import (
 	position "github.com/Ali-Al-Hadi-Al-Husseini/Hope-Language/hope-go/src/Position"
 )
 
+// lexer scans a source file one byte at a time.
 type lexer struct {
 	currChar byte
 	pos      *position.Position
@@ -18,6 +20,9 @@ func CreateLexer(fileName string, code string) lexer {
 	pos := position.Position{Idx: -1, Line: -1, Col: -1, File: &fl}
 	return lexer{currChar: '0', pos: &pos, File: &fl}
 }
+
+// Tokenize scans the whole file and returns its tokens, ending with TOKEN_EOF.
+// It stops at the first illegal character or malformed literal.
 func (lex *lexer) Tokenize() ([]Token, error) {
 	tokens := []Token{}
 
@@ -104,6 +109,7 @@ func (lex *lexer) Tokenize() ([]Token, error) {
 	return tokens, nil
 }
 
+// advance moves the cursor forward one byte and updates currChar.
 func (lex *lexer) advance() {
 	lex.pos.Advance(lex.currChar)
 	if lex.pos.Idx < len(lex.File.Text) {
@@ -113,6 +119,8 @@ func (lex *lexer) advance() {
 		lex.currChar = 0
 	}
 }
+
+// makeNumber reads an integer, or a float if it contains a single dot.
 func (lex *lexer) makeNumber() (Token, error) {
 	dotCount := 0
 	start_pos := *lex.pos
@@ -150,6 +158,10 @@ func (lex *lexer) makeNumber() (Token, error) {
 	}, nil
 
 }
+
+// MakeNewLine handles new line tokens such as \n or ;
+// skips if there is mutiple newline token after each other
+// and only outputs one token
 func (lex *lexer) makeNewLine() Token {
 	tok := Token{Type: TOKEN_NEWLINE, Pos: *lex.pos}
 	lex.advance()
@@ -159,6 +171,9 @@ func (lex *lexer) makeNewLine() Token {
 	}
 	return tok
 }
+
+// makeStr handle string making
+// checks for eof or quotes to break
 func (lex *lexer) makeStr() (Token, error) {
 	startPos := *lex.pos
 	strStart := lex.pos.Idx + 1
@@ -187,7 +202,9 @@ func (lex *lexer) makeStr() (Token, error) {
 	return Token{Type: TOKEN_STRING, Value: val, Pos: startPos, EndPos: *lex.pos}, nil
 }
 
-// create tokens for op or op=
+// makeOperationAndEqual handles an operator that may be followed by '='.
+// For "+=" it appends the operator to tokens and returns TOKEN_EQ,
+// so the parser receives two separate tokens.
 func (lex *lexer) makeOperationAndEqual(tokens *[]Token, opType string, advance bool) (Token, error) {
 	startPos := *lex.pos
 
