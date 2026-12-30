@@ -253,6 +253,8 @@ func (lex *lexer) makeGtLt() Token {
 	}
 	return Token{Type: tokType, Pos: startPos, EndPos: *lex.pos}
 }
+
+// makeEqual handles = and == tokens
 func (lex *lexer) makeEqual() Token {
 	startPos := *lex.pos
 	lex.advance()
@@ -262,6 +264,8 @@ func (lex *lexer) makeEqual() Token {
 	}
 	return Token{Type: TOKEN_EQ, Pos: startPos, EndPos: *lex.pos}
 }
+
+// makeEqual handles ! and  != tokens
 func (lex *lexer) makeNotEqual() Token {
 	startPos := *lex.pos
 	lex.advance()
@@ -272,6 +276,9 @@ func (lex *lexer) makeNotEqual() Token {
 
 	return Token{Type: TOKEN_NOT, Pos: startPos, EndPos: *lex.pos}
 }
+
+// makeIdentifier handles identifier lexing can only starts with a letter
+// and checks if the identifier is a keywords ouputs one token
 func (lex *lexer) makeIdentifier() Token {
 	identIdx := lex.pos.Idx
 	startPos := *lex.pos
