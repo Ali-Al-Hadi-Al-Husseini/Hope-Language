@@ -277,7 +277,9 @@ func (par *Parser) BinOperation(operationFunc func() ParserResult, operations []
 	return *res.Succses(left)
 }
 
-// ComparisonExpression: passes to binOperation operation func as ArithmeticExpression
+// ComparisonExpression: handles logical negation and comparisons:
+// "not" comparison | arithmetic {("==" | "!=" | "<" | ">" | "<=" | ">=") arithmetic}
+// passes to binOperation operation func as ArithmeticExpression
 // and comparison operation as operation list
 func (par *Parser) ComparisonExpression() ParserResult {
 	// res := ParserResult{}
@@ -324,6 +326,9 @@ func (par *Parser) ArithmeticExpression() ParserResult {
 	return par.BinOperation(par.Term, []string{lexer.TOKEN_PLUS, lexer.TOKEN_MINUS})
 }
 
+// Factor: term {("+" | "-") term}
+// checks if currToken  is one of unaryoperations tokens
+// and assembles the unaryOperationNode
 func (par *Parser) Factor() ParserResult {
 	res := ParserResult{}
 	token := par.currToken
@@ -332,6 +337,9 @@ func (par *Parser) Factor() ParserResult {
 	isNot := par.currToken.Type == lexer.TOKEN_NOT || par.currToken.Matches(lexer.TOKEN_KEYWORD, "not")
 	isUnaryOp := isPlusOrMinus || isNot
 
+	// check if parsed node is also a UnaryOperationNode
+	// and also check if it has same operation as the current operation
+	// to merge them into one UnaryOperationNode adn increment it by one
 	if isUnaryOp {
 		par.RegisterAdvancement(&res)
 		factor := res.Register(par.Factor())
@@ -342,6 +350,8 @@ func (par *Parser) Factor() ParserResult {
 		if isUnary && factorNode.OpToken.Type == token.Type {
 
 			switch factorNode.OpToken.Type {
+			// not adding when plus since ++ = +
+			// it doesnt effect the result
 			case lexer.TOKEN_PLUS:
 				return *res.Succses(factor)
 			case lexer.TOKEN_MINUS:
@@ -367,6 +377,8 @@ func (par *Parser) Factor() ParserResult {
 	return par.Call()
 }
 
+// Term: factor {("*" | "/" | "%" | "^") factor}
+// handles binaryOperation with operation token of multiplication, division ,module and powers
 func (par *Parser) Term() ParserResult {
 	return par.BinOperation(par.Factor, []string{lexer.TOKEN_MUL, lexer.TOKEN_DIV, lexer.TOKEN_MODULE, lexer.TOKEN_POW})
 
@@ -403,6 +415,8 @@ func (par *Parser) Term() ParserResult {
 // }
 
 // atom
+// Most parses an atom: a literal, list, parenthesized expression,
+// identifier (with assignment or indexing), if, while, for or func.
 func (par *Parser) Most() ParserResult {
 	res := ParserResult{}
 	token := par.currToken
@@ -454,6 +468,7 @@ func (par *Parser) Most() ParserResult {
 			})
 		}
 
+	// identifier has mutiple cases handles by the inside sswitch case
 	case lexer.TOKEN_IDENTIFIER:
 		par.RegisterAdvancement(&res)
 		identifierTok := token
@@ -537,6 +552,7 @@ func (par *Parser) Most() ParserResult {
 			},
 		})
 
+	// handles if, while, for and func expresions
 	default:
 		switch {
 		case token.Matches(lexer.TOKEN_KEYWORD, "if"):
@@ -575,6 +591,9 @@ func (par *Parser) Most() ParserResult {
 		EndPos:   &token.EndPos,
 	})
 }
+
+// Call: atom ["(" [expr {"," expr}] ")"]
+// handles function calls  nodes
 func (par *Parser) Call() ParserResult {
 	res := ParserResult{}
 	most := res.Register(par.Most())
@@ -587,14 +606,17 @@ func (par *Parser) Call() ParserResult {
 		par.RegisterAdvancement(&res)
 		var arguments []Node
 
+		// handles if function calls have no argument
 		if par.currToken.Type == lexer.TOKEN_RPARENT {
 			par.RegisterAdvancement(&res)
 		} else {
+			// parses first arugment in the call node
 			arguments = append(arguments, res.Register(par.Expression()))
 			if res.Err != nil {
 				return res
 			}
 
+			//checks if comma exist then parses 2 or more arguments
 			for par.currToken.Type == lexer.TOKEN_COMMA {
 				par.RegisterAdvancement(&res)
 				arguments = append(arguments, res.Register(par.Expression()))
