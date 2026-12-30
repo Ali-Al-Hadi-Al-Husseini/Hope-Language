@@ -294,6 +294,8 @@ func (lex *lexer) makeIdentifier() Token {
 	}
 	return Token{Type: TOKEN_KEYWORD, Value: identfier, Pos: startPos, EndPos: *lex.pos}
 }
+
+// makeLogicalGate and/or or  &/\
 func (lex *lexer) makeLogicalGate() Token {
 	startPos := *lex.pos
 	currSymbol, _ := symbols[lex.currChar]
@@ -301,10 +303,12 @@ func (lex *lexer) makeLogicalGate() Token {
 	return Token{Type: TOKEN_KEYWORD, Value: currSymbol, Pos: startPos, EndPos: *lex.pos}
 }
 
+// checks if byte is a number
 func isdigit(ch byte) bool {
 	return '0' <= ch && '9' >= ch
 }
-func isLetter(ch byte) bool {
 
+// check if byte is a letter or _
+func isLetter(ch byte) bool {
 	return ('a' <= ch && ch <= 'z') || ('A' <= ch && ch <= 'Z') || (ch == '_')
 }
