@@ -874,19 +874,12 @@ func (par *Parser) FuncExpression() ParserResult {
 			argTokens = append(argTokens, par.currToken)
 			par.RegisterAdvancement(&res)
 		}
-		if par.currToken.Type != lexer.TOKEN_RPARENT {
-			return *res.Failure(&LangErr.LangError{
-				Name:     "InvalidSyntaxErorr",
-				Details:  fmt.Sprintf("Expected ')' or ','  after function declaration found %s '%s' ", par.currToken.Type, par.currToken.Value),
-				StartPos: &par.currToken.Pos,
-				EndPos:   &par.currToken.EndPos,
-			})
-		}
-	} else if par.currToken.Type != lexer.TOKEN_RPARENT {
+	}
+	if par.currToken.Type != lexer.TOKEN_RPARENT {
 		if par.currToken.Type != lexer.TOKEN_LPAREN {
 			return *res.Failure(&LangErr.LangError{
 				Name:     "InvalidSyntaxErorr",
-				Details:  fmt.Sprintf("Expected ')' or  identifier after function declaration found %s '%s' ", par.currToken.Type, par.currToken.Value),
+				Details:  fmt.Sprintf("Expected ')' , ',' or  identifier after function declaration found %s '%s' ", par.currToken.Type, par.currToken.Value),
 				StartPos: &par.currToken.Pos,
 				EndPos:   &par.currToken.EndPos,
 			})
@@ -903,6 +896,8 @@ func (par *Parser) FuncExpression() ParserResult {
 		})
 	}
 	par.RegisterAdvancement(&res)
+
+	// parses body after >>
 	var body Node
 
 	if par.currToken.Type != lexer.TOKEN_NEWLINE {
