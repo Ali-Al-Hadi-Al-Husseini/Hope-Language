@@ -655,6 +655,7 @@ func (par *Parser) Call() ParserResult {
 	return *res.Succses(most)
 }
 
+// IfElifMaker parses an "if" or "elif" branch and any branches after it.
 func (par *Parser) IfElifMaker(keyword string) ParserResult {
 	res := ParserResult{}
 	var cntrl ControlFlow
@@ -670,6 +671,7 @@ func (par *Parser) IfElifMaker(keyword string) ParserResult {
 	startpos := par.currToken.Pos
 	cntrl.StartPos = &startpos
 
+	// parses condition node
 	par.RegisterAdvancement(&res)
 	condToken := par.currToken
 	condition := res.Register(par.Expression())
@@ -685,7 +687,8 @@ func (par *Parser) IfElifMaker(keyword string) ParserResult {
 		})
 	}
 	par.RegisterAdvancement(&res)
-
+	// checks for newline since hope allows one line if expression  "if conditon >> excute" without needing a closing '<<'
+	// so if there is a newline then its not a oneliner
 	if par.currToken.Type == lexer.TOKEN_NEWLINE {
 		par.RegisterAdvancement(&res)
 
@@ -738,6 +741,8 @@ func (par *Parser) IfElifMaker(keyword string) ParserResult {
 	cntrl.EndPos = &par.currToken.EndPos
 	return *res.Succses(&cntrl)
 }
+
+// IfExpression builds an IfNode from the collected branches.
 func (par *Parser) IfExpression(startPos *position.Position) ParserResult {
 	res := ParserResult{}
 
@@ -751,6 +756,8 @@ func (par *Parser) IfExpression(startPos *position.Position) ParserResult {
 		BaseNode:  BaseNode{StartPos: startPos, EndPos: cntrlFlw.GetEndPos()},
 	})
 }
+
+// ElseExpression parses an optional "else" branch.
 func (par *Parser) ElseExpression(startPos *position.Position) ParserResult {
 	res := ParserResult{}
 	var cntrl ControlFlow
@@ -804,6 +811,7 @@ func (par *Parser) ElseExpression(startPos *position.Position) ParserResult {
 	return *res.Succses(&cntrl)
 }
 
+// ElifElseExpression dispatches to whichever of "elif" or "else" follows.
 func (par *Parser) ElifElseExpression(startPos *position.Position) ParserResult {
 	res := ParserResult{}
 	var cntrl Node
@@ -822,6 +830,8 @@ func (par *Parser) ElifElseExpression(startPos *position.Position) ParserResult 
 	return *res.Succses(cntrl)
 
 }
+
+// FuncExpression: "func" [IDENT] "(" [params] ")" ">>" body
 func (par *Parser) FuncExpression() ParserResult {
 	res := ParserResult{}
 	startPos := par.currToken.Pos
@@ -843,6 +853,7 @@ func (par *Parser) FuncExpression() ParserResult {
 	}
 	par.RegisterAdvancement(&res)
 
+	// pareses parameters
 	var argTokens []lexer.Token
 	if par.currToken.Type == lexer.TOKEN_IDENTIFIER {
 		argTokens = append(argTokens, par.currToken)
@@ -871,7 +882,7 @@ func (par *Parser) FuncExpression() ParserResult {
 				EndPos:   &par.currToken.EndPos,
 			})
 		}
-	} else {
+	} else if par.currToken.Type != lexer.TOKEN_RPARENT {
 		if par.currToken.Type != lexer.TOKEN_LPAREN {
 			return *res.Failure(&LangErr.LangError{
 				Name:     "InvalidSyntaxErorr",
